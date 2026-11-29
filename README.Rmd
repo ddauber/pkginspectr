@@ -11,7 +11,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# pkginspectr
+# pkginspectr <a href="https://ddauber.github.io/pkginspectr/"><img src="man/figures/logo.png" align="right" height="139" alt="pkginspectr website" /></a>
 
 <!-- badges: start -->
 
