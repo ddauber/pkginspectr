@@ -2,6 +2,9 @@
 
 ## pkginspectr (development version)
 
+- pkginspectr now has a hex logo, shown in the README and on the pkgdown
+  site.
+
 - curl is now listed in Suggests: the network tests use it to check for
   an internet connection, and failed on CI without it.
 
