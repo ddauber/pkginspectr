@@ -75,8 +75,11 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>You can install the development version from GitHub:</p>
+<p>Install the latest version from R-universe, which provides pre-built binaries for Windows and macOS (no compiling needed):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pkginspectr"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://ddauber.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Alternatively, install the development version from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"ddauber/pkginspectr"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -84,7 +87,7 @@
 <h2 id="inspect-a-package">Inspect a package<a class="anchor" aria-label="anchor" href="#inspect-a-package"></a>
 </h2>
 <p>Want a quick overview of what’s inside an R package? <code><a href="reference/pkg_structure.html">pkg_structure()</a></code> counts files, R scripts, tests, documentation and data. Here we use the small example package that ships with <code>pkginspectr</code>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ddauber.github.io/pkginspectr/">pkginspectr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/pkg_structure.html">pkg_structure</a></span><span class="op">(</span><span class="fu"><a href="reference/pkginspectr_example.html">pkginspectr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
@@ -102,7 +105,7 @@
 <h2 id="compute-code-statistics">Compute code statistics<a class="anchor" aria-label="anchor" href="#compute-code-statistics"></a>
 </h2>
 <p>Go beyond file counts and see how much code is really there. <code><a href="reference/pkg_lines.html">pkg_lines()</a></code> breaks the lines in <code>R/</code>, <code>tests/</code> and <code>data-raw/</code> down by type (code, comment, roxygen, blank) and by location; each breakdown adds up to <code>total_lines</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_lines.html">pkg_lines</a></span><span class="op">(</span><span class="fu"><a href="reference/pkginspectr_example.html">pkginspectr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Counting lines in examplepkg...</span></span>
 <span><span class="co">#&gt; # pkginspectr: Lines of code, 1 package</span></span>
@@ -118,7 +121,7 @@
 <h2 id="visualise-in-the-console">Visualise in the console<a class="anchor" aria-label="anchor" href="#visualise-in-the-console"></a>
 </h2>
 <p>No need for heavy graphics — <code><a href="reference/pkg_plot.html">pkg_plot()</a></code>, or simply <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, renders Unicode bar charts right in your terminal. Each metric is shown as a share of its total:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_lines.html">pkg_lines</a></span><span class="op">(</span><span class="fu"><a href="reference/pkginspectr_example.html">pkginspectr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Counting lines in examplepkg...</span></span>
@@ -147,7 +150,7 @@
 <h2 id="compare-multiple-packages">Compare multiple packages<a class="anchor" aria-label="anchor" href="#compare-multiple-packages"></a>
 </h2>
 <p>Compare packages side by side — perfect for exploring codebases or teaching.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_structure.html">pkg_structure</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"ddauber/pkginspectr"</span>,</span>
 <span>  <span class="st">"ddauber/tidycomp"</span>,</span>
@@ -242,6 +245,7 @@
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://app.codecov.io/gh/ddauber/pkginspectr" class="external-link"><img src="https://codecov.io/gh/ddauber/pkginspectr/graph/badge.svg" alt="Codecov test coverage"></a></li>
 <li><a href="https://github.com/ddauber/pkginspectr/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/ddauber/pkginspectr/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://ddauber.r-universe.dev/pkginspectr" class="external-link"><img src="https://ddauber.r-universe.dev/pkginspectr/badges/version" alt="R-universe version"></a></li>
 </ul>
 </div>
 

@@ -31,7 +31,15 @@ and a CRAN release of the same package give comparable results.
 
 ## Installation
 
-You can install the development version from GitHub:
+Install the latest version from R-universe, which provides pre-built
+binaries for Windows and macOS (no compiling needed):
+
+``` r
+
+install.packages("pkginspectr", repos = c("https://ddauber.r-universe.dev", "https://cloud.r-project.org"))
+```
+
+Alternatively, install the development version from GitHub:
 
 ``` r
 
