@@ -10,6 +10,7 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [![Codecov test
 coverage](https://codecov.io/gh/ddauber/pkginspectr/graph/badge.svg)](https://app.codecov.io/gh/ddauber/pkginspectr)
 [![R-CMD-check](https://github.com/ddauber/pkginspectr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ddauber/pkginspectr/actions/workflows/R-CMD-check.yaml)
+[![R-universe version](https://ddauber.r-universe.dev/pkginspectr/badges/version)](https://ddauber.r-universe.dev/pkginspectr)
 <!-- badges: end -->
 
 `pkginspectr` lets you peek inside R packages. It inspects local folders
@@ -37,7 +38,14 @@ and a CRAN release of the same package give comparable results.
 
 ## Installation
 
-You can install the development version from GitHub:
+Install the latest version from R-universe, which provides pre-built
+binaries for Windows and macOS (no compiling needed):
+
+``` r
+install.packages("pkginspectr", repos = c("https://ddauber.r-universe.dev", "https://cloud.r-project.org"))
+```
+
+Alternatively, install the development version from GitHub:
 
 ``` r
 # install.packages("pak")
