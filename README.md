@@ -37,7 +37,13 @@ tibbles, ready for dplyr, tidyr and ggplot2.
 
 ## Installation
 
-Install the latest version from R-universe, which provides pre-built
+Install pkginspectr from CRAN:
+
+``` r
+install.packages("pkginspectr")
+```
+
+Or install the latest version from R-universe, which provides pre-built
 binaries for Windows and macOS:
 
 ``` r
