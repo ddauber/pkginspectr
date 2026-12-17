@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pkginspectr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,6 +30,13 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/pkginspectr.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/history.html">Following packages across CRAN releases</a></li>
+    <li><a class="dropdown-item" href="../articles/ratios.html">Comparing packages of different sizes</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -61,10 +68,15 @@
 <p>pkginspectr answers simple questions about R packages: how many
 files, tests and help pages does a package have, and how many of its
 lines are code, comments or documentation? It works on local folders,
-GitHub repositories and CRAN packages, returns tidy tibbles, and draws
-bar charts right in the console.</p>
+GitHub repositories and CRAN packages.</p>
+<p>pkginspectr is designed with the tidyverse in mind and plays well
+with it. Its results are ordinary tibbles, so dplyr, tidyr, purrr and
+ggplot2 extend what you can do with the data. This vignette uses dplyr
+and ggplot2:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ddauber.github.io/pkginspectr/">pkginspectr</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ddauber.github.io/pkginspectr/">pkginspectr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="a-package-to-play-with">A package to play with<a class="anchor" aria-label="anchor" href="#a-package-to-play-with"></a>
 </h2>
@@ -115,39 +127,33 @@ of the R session. With <code>cache = "persistent"</code>, fixed versions
 <code><a href="../reference/pkg_cache_clear.html">pkg_cache_clear()</a></code> empties the cache.</p>
 </div>
 <div class="section level2">
-<h2 id="files-and-folders-pkg_structure">Files and folders: <code>pkg_structure()</code><a class="anchor" aria-label="anchor" href="#files-and-folders-pkg_structure"></a>
+<h2 id="files-and-lines-pkg_inspect">Files and lines: <code>pkg_inspect()</code><a class="anchor" aria-label="anchor" href="#files-and-lines-pkg_inspect"></a>
 </h2>
+<p><code><a href="../reference/pkg_inspect.html">pkg_inspect()</a></code> returns one row per package with
+everything pkginspectr counts. For GitHub or CRAN packages it downloads
+each package only once.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_structure.html">pkg_structure</a></span><span class="op">(</span><span class="va">example</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Inspecting <span style="color: #0000BB;">examplepkg</span>...</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Package structure, 1 package</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 11</span></span></span>
-<span><span class="co">#&gt;   package    version num_files num_dirs num_r_files num_function_r_files</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg 1.2.3           9        6           2                    1</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: num_non_function_r_files &lt;int&gt;, num_test_files &lt;int&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   num_vignettes &lt;int&gt;, num_docs &lt;int&gt;, num_data_files &lt;int&gt;</span></span></span></code></pre></div>
-<p><code>num_r_files</code> counts the scripts in <code>R/</code>, split
-into files that define at least one function and files that do not.
-<code>num_test_files</code> counts R files under
-<code>tests/</code>.</p>
-</div>
-<div class="section level2">
-<h2 id="lines-of-code-pkg_lines">Lines of code: <code>pkg_lines()</code><a class="anchor" aria-label="anchor" href="#lines-of-code-pkg_lines"></a>
-</h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lines</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pkg_lines.html">pkg_lines</a></span><span class="op">(</span><span class="va">example</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counting lines in <span style="color: #0000BB;">examplepkg</span>...</span></span>
-<span><span class="va">lines</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Lines of code, 1 package</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 11</span></span></span>
-<span><span class="co">#&gt;   package version total_lines code_lines comment_lines roxygen_lines blank_lines</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> exampl… 1.2.3            32         21             2             4           5</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span></span>
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pkg_inspect.html">pkg_inspect</a></span><span class="op">(</span><span class="va">example</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Inspecting <span style="color: #0000BB;">examplepkg 1.2.3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Inspected <span style="color: #0000BB;">examplepkg 1.2.3</span> <span style="color: #B2B2B2;">[45ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="va">result</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Package summary, 1 package</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 20</span></span></span>
+<span><span class="co">#&gt;   package    version n_files n_dirs n_r_files n_function_r_files</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg 1.2.3         9      6         2                  1</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 14 more variables: n_non_function_r_files &lt;int&gt;, n_test_files &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   n_vignettes &lt;int&gt;, n_docs &lt;int&gt;, n_data_files &lt;int&gt;, total_lines &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   code_lines &lt;int&gt;, comment_lines &lt;int&gt;, roxygen_lines &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   blank_lines &lt;int&gt;, r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   function_lines &lt;int&gt;</span></span></span></code></pre></div>
-<p>The columns break <code>total_lines</code> down in two ways, and each
-adds up to the total:</p>
+<p>The <code>n_*</code> columns count files. <code>n_r_files</code>
+counts the scripts in <code>R/</code>, split into files that define at
+least one function and files that do not. <code>n_test_files</code>
+counts R files under <code>tests/</code>.</p>
+<p>The <code>*_lines</code> columns break <code>total_lines</code> down
+in two ways, and each adds up to the total:</p>
 <ul>
 <li>
 <strong>by type</strong>: <code>code_lines</code>,
@@ -158,11 +164,19 @@ adds up to the total:</p>
 <code>R/</code>), <code>test_lines</code> (in <code>tests/</code>) and
 <code>other_lines</code> (e.g. <code>data-raw/</code>).</li>
 </ul>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">lines</span>, <span class="va">code_lines</span> <span class="op">+</span> <span class="va">comment_lines</span> <span class="op">+</span> <span class="va">roxygen_lines</span> <span class="op">+</span> <span class="va">blank_lines</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 32</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">lines</span>, <span class="va">r_lines</span> <span class="op">+</span> <span class="va">test_lines</span> <span class="op">+</span> <span class="va">other_lines</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 32</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
+<span>    <span class="va">package</span>,</span>
+<span>    <span class="va">total_lines</span>,</span>
+<span>    by_type <span class="op">=</span> <span class="va">code_lines</span> <span class="op">+</span> <span class="va">comment_lines</span> <span class="op">+</span> <span class="va">roxygen_lines</span> <span class="op">+</span> <span class="va">blank_lines</span>,</span>
+<span>    by_location <span class="op">=</span> <span class="va">r_lines</span> <span class="op">+</span> <span class="va">test_lines</span> <span class="op">+</span> <span class="va">other_lines</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Lines of code, 1 package</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 4</span></span></span>
+<span><span class="co">#&gt;   package    total_lines by_type by_location</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg          32      32          32</span></span></code></pre></div>
 <p><code>function_lines</code> counts the code lines inside function
 definitions, so it is part of <code>code_lines</code>.</p>
 <p>Lines are classified with R’s own parser rather than pattern
@@ -171,26 +185,19 @@ matching. A <code>#</code> inside a string is not a comment, a
 found however they are written: with <code>&lt;-</code>, with
 <code>=</code>, as <code>\(x)</code> lambdas, or as anonymous functions
 passed to other calls.</p>
-</div>
-<div class="section level2">
-<h2 id="everything-at-once-pkg_summary">Everything at once: <code>pkg_summary()</code><a class="anchor" aria-label="anchor" href="#everything-at-once-pkg_summary"></a>
-</h2>
-<p><code><a href="../reference/pkg_summary.html">pkg_summary()</a></code> combines both tables. For GitHub or CRAN
-packages it downloads each package only once, so it is the quickest way
-to get everything:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_summary.html">pkg_summary</a></span><span class="op">(</span><span class="va">example</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Summarising <span style="color: #0000BB;">examplepkg</span>...</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Package summary, 1 package</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 20</span></span></span>
-<span><span class="co">#&gt;   package    version num_files num_dirs num_r_files num_function_r_files</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg 1.2.3           9        6           2                    1</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 14 more variables: num_non_function_r_files &lt;int&gt;, num_test_files &lt;int&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   num_vignettes &lt;int&gt;, num_docs &lt;int&gt;, num_data_files &lt;int&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   total_lines &lt;int&gt;, code_lines &lt;int&gt;, comment_lines &lt;int&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   roxygen_lines &lt;int&gt;, blank_lines &lt;int&gt;, r_lines &lt;int&gt;, test_lines &lt;int&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   other_lines &lt;int&gt;, function_lines &lt;int&gt;</span></span></span></code></pre></div>
+<p>The table is wide on purpose: pick the columns you need with
+<code><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select()</a></code> and its helpers.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lines</span> <span class="op">&lt;-</span> <span class="va">result</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">package</span>, <span class="va">version</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">ends_with</a></span><span class="op">(</span><span class="st">"_lines"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">lines</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Lines of code, 1 package</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 11</span></span></span>
+<span><span class="co">#&gt;   package version total_lines code_lines comment_lines roxygen_lines blank_lines</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> exampl… 1.2.3            32         21             2             4           5</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   function_lines &lt;int&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="individual-functions-pkg_functions">Individual functions: <code>pkg_functions()</code><a class="anchor" aria-label="anchor" href="#individual-functions-pkg_functions"></a>
@@ -198,9 +205,11 @@ to get everything:</p>
 <p><code><a href="../reference/pkg_functions.html">pkg_functions()</a></code> goes one level deeper and returns one
 row per named function, with its size, number of arguments and whether
 the package exports it:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pkg_functions.html">pkg_functions</a></span><span class="op">(</span><span class="va">example</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Listing functions in <span style="color: #0000BB;">examplepkg</span>...</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Listing functions in <span style="color: #0000BB;">examplepkg 1.2.3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Listed functions in <span style="color: #0000BB;">examplepkg 1.2.3</span> <span style="color: #B2B2B2;">[38ms]</span></span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="va">fns</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Functions, 3 functions in 1 package</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    3 × 9</span></span></span>
@@ -211,138 +220,53 @@ the package exports it:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> examplepkg 1.2.3   R/funs.R R        compose    12          3      2 FALSE</span></span></code></pre></div>
 <p>That makes questions such as “which functions are longest?” or “how
 much of the package is internal?” one-liners:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fns</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">fns</span><span class="op">$</span><span class="va">code_lines</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"code_lines"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; Warning: Unknown or uninitialised column: `package`.</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Functions, 3 functions in 0 packages</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    3 × 2</span></span></span>
-<span><span class="co">#&gt;   name    code_lines</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> add_one          3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> compose          3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> square           1</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>exported <span class="op">=</span> <span class="va">fns</span><span class="op">$</span><span class="va">exported</span><span class="op">)</span></span>
-<span><span class="co">#&gt; exported</span></span>
-<span><span class="co">#&gt; FALSE  TRUE </span></span>
-<span><span class="co">#&gt;     2     1</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fns</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">code_lines</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">name</span>, <span class="va">code_lines</span>, <span class="va">exported</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 3</span></span></span>
+<span><span class="co">#&gt;   name    code_lines exported</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> add_one          3 TRUE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> compose          3 FALSE   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> square           1 FALSE</span></span>
+<span></span>
+<span><span class="va">fns</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">exported</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
+<span><span class="co">#&gt;   exported     n</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> FALSE        2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> TRUE         1</span></span></code></pre></div>
+<p><code>exported</code> is <code>NA</code> for functions outside
+<code>R/</code>, such as helpers in <code>tests/</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="following-a-package-over-time">Following a package over time<a class="anchor" aria-label="anchor" href="#following-a-package-over-time"></a>
 </h2>
-<p><code><a href="../reference/pkg_versions.html">pkg_versions()</a></code> lists every CRAN release of a package
-with its date, and <code><a href="../reference/pkg_history.html">pkg_history()</a></code> runs
-<code><a href="../reference/pkg_summary.html">pkg_summary()</a></code> on several of them. By default it picks five
-releases spread across the package’s history, always including the first
-and the latest:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_versions.html">pkg_versions</a></span><span class="op">(</span><span class="st">"dplyr"</span><span class="op">)</span></span>
+<p><code><a href="../reference/pkg_versions.html">pkg_versions()</a></code> lists every CRAN release of one or more
+packages, and <code><a href="../reference/pkg_history.html">pkg_history()</a></code> runs <code><a href="../reference/pkg_inspect.html">pkg_inspect()</a></code>
+on several releases of a package, five spread across its history by
+default:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_versions.html">pkg_versions</a></span><span class="op">(</span><span class="st">"dplyr"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">package</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pkg_history.html">pkg_history</a></span><span class="op">(</span><span class="st">"dplyr"</span><span class="op">)</span></span>
-<span><span class="va">history</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">package</span>, <span class="va">version</span>, <span class="va">date</span>, <span class="va">num_r_files</span>, <span class="va">code_lines</span><span class="op">)</span></span></code></pre></div>
-<p>Plot it with <code>type = "metric"</code> to see each metric grow
-release by release. Rows are labelled with their version:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_plot.html">pkg_plot</a></span><span class="op">(</span><span class="va">history</span>, type <span class="op">=</span> <span class="st">"metric"</span><span class="op">)</span></span></code></pre></div>
-<p>Use <code>versions</code> to pick releases yourself, and
-<code>cache = "persistent"</code> to keep them for next time, since old
-releases never change:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_history.html">pkg_history</a></span><span class="op">(</span><span class="st">"dplyr"</span>, versions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0.8.0"</span>, <span class="st">"1.0.0"</span>, <span class="st">"1.1.0"</span><span class="op">)</span>, cache <span class="op">=</span> <span class="st">"persistent"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/pkg_history.html">pkg_history</a></span><span class="op">(</span><span class="st">"dplyr"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span>metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code_lines"</span>, <span class="st">"test_lines"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Each release is a separate download, so check how many there are
+before analysing many. <code><a href="../articles/history.html">vignette("history")</a></code> walks through a
+full analysis.</p>
 </div>
 <div class="section level2">
-<h2 id="derived-metrics">Derived metrics<a class="anchor" aria-label="anchor" href="#derived-metrics"></a>
+<h2 id="raw-data-your-analysis">Raw data, your analysis<a class="anchor" aria-label="anchor" href="#raw-data-your-analysis"></a>
 </h2>
-<p>pkginspectr returns raw counts on purpose: they are unambiguous and
-add up. Ratios are often more useful, especially when comparing packages
-of very different sizes, and each is a single line of dplyr. Copy the
-ones you need.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span>, warn.conflicts <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pkg_summary.html">pkg_summary</a></span><span class="op">(</span><span class="va">example</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="package-level-ratios">Package-level ratios<a class="anchor" aria-label="anchor" href="#package-level-ratios"></a>
-</h3>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">summary</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
-<span>    <span class="va">package</span>,</span>
-<span>    <span class="co"># Lines in tests/ for every line in R/</span></span>
-<span>    test_to_code <span class="op">=</span> <span class="va">test_lines</span> <span class="op">/</span> <span class="va">r_lines</span>,</span>
-<span>    <span class="co"># Share of all lines that are comments or roxygen documentation</span></span>
-<span>    comment_density <span class="op">=</span> <span class="op">(</span><span class="va">comment_lines</span> <span class="op">+</span> <span class="va">roxygen_lines</span><span class="op">)</span> <span class="op">/</span> <span class="va">total_lines</span>,</span>
-<span>    <span class="co"># Share of code that sits inside function definitions</span></span>
-<span>    function_share <span class="op">=</span> <span class="va">function_lines</span> <span class="op">/</span> <span class="va">code_lines</span>,</span>
-<span>    <span class="co"># Average size of a script in R/</span></span>
-<span>    lines_per_r_file <span class="op">=</span> <span class="va">r_lines</span> <span class="op">/</span> <span class="va">num_r_files</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Package statistics, 1 package</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 5</span></span></span>
-<span><span class="co">#&gt;   package    test_to_code comment_density function_share lines_per_r_file</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg         0.28           0.188          0.333             12.5</span></span></code></pre></div>
-<p><code>r_lines</code> includes the roxygen comments in
-<code>R/</code>, so <code>test_to_code</code> is a conservative measure:
-heavily documented packages score a little lower.</p>
-</div>
-<div class="section level3">
-<h3 id="function-level-summaries">Function-level summaries<a class="anchor" aria-label="anchor" href="#function-level-summaries"></a>
-</h3>
-<p><code><a href="../reference/pkg_functions.html">pkg_functions()</a></code> lends itself to per-package summaries of
-function size and API surface:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">functions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pkg_functions.html">pkg_functions</a></span><span class="op">(</span><span class="va">example</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">location</span> <span class="op">==</span> <span class="st">"R"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">package</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    n_functions <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    n_exported <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">exported</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    share_internal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="op">!</span><span class="va">exported</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    median_lines <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">code_lines</span><span class="op">)</span>,</span>
-<span>    longest <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">code_lines</span><span class="op">)</span>,</span>
-<span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="va">functions</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 6</span></span></span>
-<span><span class="co">#&gt;   package    n_functions n_exported share_internal median_lines longest</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg           3          1          0.667            3       3</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="combining-tables">Combining tables<a class="anchor" aria-label="anchor" href="#combining-tables"></a>
-</h3>
-<p>Joining the two gives ratios that need both, such as help pages per
-exported function. <code>num_docs</code> counts every <code>.Rd</code>
-file, including package-level and internal topics, so treat it as a
-rough indicator:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">summary</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">package</span>, <span class="va">num_docs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">functions</span>, by <span class="op">=</span> <span class="st">"package"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">package</span>, <span class="va">num_docs</span>, <span class="va">n_exported</span>, docs_per_export <span class="op">=</span> <span class="va">num_docs</span> <span class="op">/</span> <span class="va">n_exported</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Package structure, 1 package</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 4</span></span></span>
-<span><span class="co">#&gt;   package    num_docs n_exported docs_per_export</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg        1          1               1</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="plotting-derived-metrics">Plotting derived metrics<a class="anchor" aria-label="anchor" href="#plotting-derived-metrics"></a>
-</h3>
-<p><code><a href="../reference/pkg_plot.html">pkg_plot()</a></code> works on any data frame with a
-<code>package</code> column, so derived metrics can be plotted too. Use
-<code>type = "metric"</code>, which scales each metric on its own,
-because ratios on different scales do not belong on one bar chart:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_summary.html">pkg_summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r-lib/cli"</span>, <span class="st">"r-lib/fs"</span>, <span class="st">"desc"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span></span>
-<span>    <span class="va">package</span>,</span>
-<span>    test_to_code <span class="op">=</span> <span class="va">test_lines</span> <span class="op">/</span> <span class="va">r_lines</span>,</span>
-<span>    comment_density <span class="op">=</span> <span class="op">(</span><span class="va">comment_lines</span> <span class="op">+</span> <span class="va">roxygen_lines</span><span class="op">)</span> <span class="op">/</span> <span class="va">total_lines</span></span>
-<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/pkg_plot.html">pkg_plot</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"metric"</span>, title <span class="op">=</span> <span class="st">"Testing and documentation"</span><span class="op">)</span></span></code></pre></div>
-</div>
+<p>pkginspectr returns raw counts on purpose: they are unambiguous, they
+add up, and they carry no opinion about what makes a package good.
+Everything else is ordinary data work with dplyr.
+<code><a href="../articles/ratios.html">vignette("ratios")</a></code> shows how to turn counts into ratios,
+such as tests per line of code, to compare packages of very different
+sizes.</p>
 </div>
 <div class="section level2">
 <h2 id="what-gets-counted">What gets counted<a class="anchor" aria-label="anchor" href="#what-gets-counted"></a>
@@ -357,16 +281,48 @@ listed in the package’s <code>.Rbuildignore</code>, which often includes
 release of the same package give comparable numbers. To count
 <code>.Rbuildignore</code>d files as well, use
 <code>include_ignored = TRUE</code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_lines.html">pkg_lines</a></span><span class="op">(</span><span class="st">"."</span>, include_ignored <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_inspect.html">pkg_inspect</a></span><span class="op">(</span><span class="st">"."</span>, include_ignored <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="plotting-in-the-console">Plotting in the console<a class="anchor" aria-label="anchor" href="#plotting-in-the-console"></a>
+<h2 id="plotting">Plotting<a class="anchor" aria-label="anchor" href="#plotting"></a>
 </h2>
-<p><code><a href="../reference/pkg_plot.html">pkg_plot()</a></code>, or simply <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, draws bar
-charts in the console. The default view shows one panel per package,
-with each metric as a share of its total:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="section level3">
+<h3 id="with-ggplot2">With ggplot2<a class="anchor" aria-label="anchor" href="#with-ggplot2"></a>
+</h3>
+<p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> turns any result into a ggplot.
+<code>type = "metric"</code> (the default) compares packages, one panel
+per metric; <code>type = "package"</code> shows each metric’s share of
+the package total:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">lines</span>, type <span class="op">=</span> <span class="st">"package"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="pkginspectr_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Bar chart of each line-count column of examplepkg as a share of its total lines" width="672"></p>
+<p>Pick the columns with <code>metrics</code>, and add to the result
+like any other ggplot:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_inspect.html">pkg_inspect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r-lib/cli"</span>, <span class="st">"r-lib/fs"</span>, <span class="st">"desc"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span>metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code_lines"</span>, <span class="st">"test_lines"</span>, <span class="st">"n_r_files"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>For a chart of your own design, <code><a href="../reference/pkg_long.html">pkg_long()</a></code> reshapes the
+results to one row per package and metric, the shape ggplot2 expects. It
+is a shortcut for <code>tidyr::pivot_longer()</code> on the numeric
+columns:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lines</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/pkg_long.html">pkg_long</a></span><span class="op">(</span>metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code_lines"</span>, <span class="st">"comment_lines"</span>, <span class="st">"roxygen_lines"</span>, <span class="st">"blank_lines"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">value</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span><span class="va">metric</span>, <span class="va">value</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#4670D4"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Lines"</span>, y <span class="op">=</span> <span class="cn">NULL</span>, title <span class="op">=</span> <span class="st">"What examplepkg is made of"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="pkginspectr_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Horizontal bar chart of code, comment, roxygen and blank lines in examplepkg" width="672"></p>
+</div>
+<div class="section level3">
+<h3 id="in-the-console">In the console<a class="anchor" aria-label="anchor" href="#in-the-console"></a>
+</h3>
+<p>No graphics device at hand? <code><a href="../reference/pkg_plot.html">pkg_plot()</a></code>, or simply
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, draws bar charts right in the console. The default
+view shows one panel per package, with each metric as a share of its
+total:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lines</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #5F87D7;">── pkginspectr: Lines of code ──────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -383,11 +339,12 @@ with each metric as a share of its total:</p>
 <span><span class="co">#&gt; <span style="color: #5F87D7;">function_lines   7   21.9%  ▏█████████▕</span></span></span></code></pre></div>
 <p>With several packages, <code>type = "metric"</code> shows one panel
 per metric instead, with bars scaled to the largest value:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_summary.html">pkg_summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r-lib/cli"</span>, <span class="st">"r-lib/fs"</span>, <span class="st">"desc"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_inspect.html">pkg_inspect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r-lib/cli"</span>, <span class="st">"r-lib/fs"</span>, <span class="st">"desc"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">package</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"n_"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/pkg_plot.html">pkg_plot</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"metric"</span><span class="op">)</span></span></code></pre></div>
 <p>Bars are plain characters, so you can restyle them:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_plot.html">pkg_plot</a></span><span class="op">(</span></span>
 <span>  <span class="va">lines</span>,</span>
 <span>  bar_col <span class="op">=</span> <span class="st">"darkorange"</span>,</span>
@@ -411,20 +368,24 @@ per metric instead, with bars scaled to the largest value:</p>
 <span><span class="co">#&gt; <span style="color: #5F87D7;">other_lines      0    0.0%  </span><span style="color: #FFAF00;">[]</span></span></span>
 <span><span class="co">#&gt; <span style="color: #5F87D7;">function_lines   7   21.9%  </span><span style="color: #FFAF00;">[====]</span></span></span></code></pre></div>
 </div>
+</div>
 <div class="section level2">
 <h2 id="quiet-mode">Quiet mode<a class="anchor" aria-label="anchor" href="#quiet-mode"></a>
 </h2>
 <p>All functions report progress as they go. Use
 <code>quiet = TRUE</code> to turn the messages off, for example in
 scripts or reports:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_lines.html">pkg_lines</a></span><span class="op">(</span><span class="va">example</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Lines of code, 1 package</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 11</span></span></span>
-<span><span class="co">#&gt;   package version total_lines code_lines comment_lines roxygen_lines blank_lines</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> exampl… 1.2.3            32         21             2             4           5</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span></span>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pkg_inspect.html">pkg_inspect</a></span><span class="op">(</span><span class="va">example</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># pkginspectr: Package summary, 1 package</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble:    1 × 20</span></span></span>
+<span><span class="co">#&gt;   package    version n_files n_dirs n_r_files n_function_r_files</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> examplepkg 1.2.3         9      6         2                  1</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 14 more variables: n_non_function_r_files &lt;int&gt;, n_test_files &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   n_vignettes &lt;int&gt;, n_docs &lt;int&gt;, n_data_files &lt;int&gt;, total_lines &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   code_lines &lt;int&gt;, comment_lines &lt;int&gt;, roxygen_lines &lt;int&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   blank_lines &lt;int&gt;, r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   function_lines &lt;int&gt;</span></span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

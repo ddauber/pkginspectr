@@ -1,45 +1,40 @@
 # pkginspectr
 
-`pkginspectr` lets you peek inside R packages. It inspects local folders
-as well as packages downloaded from GitHub or CRAN and returns tidy
-tibbles that are easy to work with.
+Ever wondered what is actually inside an R package? pkginspectr lets you
+peek inside any package, whether it is a local folder, a GitHub
+repository or on CRAN, and even travel back through its CRAN releases.
+It counts files, lines and functions, and hands everything back as tidy
+tibbles, ready for dplyr, tidyr and ggplot2.
 
-Key functions include:
+## What can you do with it?
 
-- [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md)
-  – counts files, folders, R scripts, tests, docs and data.
-- [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-  – counts lines of code, comments, roxygen and blank lines, in `R/` and
-  in tests.
-- [`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-  – both of the above in one table.
-- [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
-  – one row per function, with its size, arguments and whether it is
-  exported.
-- [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
-  – follows a CRAN package across its releases (see
-  [`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)).
-- [`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
-  (or just [`plot()`](https://rdrr.io/r/graphics/plot.default.html)) –
-  draws simple but customisable bar charts of the results in the
-  console.
-
-Counts are designed to be trustworthy: lines are classified with R’s own
-parser, and only files that `R CMD build` would ship are counted
-(`.Rbuildignore`, `.git/` and friends are skipped), so a local folder
-and a CRAN release of the same package give comparable results.
+- **Size up a package before you depend on it.** How big is it, how much
+  of it is tested, and how much is documented?
+- **See how your package stacks up.** Put it next to the packages you
+  admire and compare them metric by metric.
+- **Watch a package grow up.** Follow a CRAN package from its first
+  release to today.
+- **Find the heavyweights.** Which functions are the longest, and how
+  much of a package is exported?
+- **Check what you ship.** Counts follow `.Rbuildignore`, so you see
+  your package the way `R CMD build` does.
+- **Show students around.** Real packages make a great tour of what
+  lives in `R/`, `tests/` and `man/`.
 
 ## Installation
 
 Install the latest version from R-universe, which provides pre-built
-binaries for Windows and macOS (no compiling needed):
+binaries for Windows and macOS:
 
 ``` r
 
-install.packages("pkginspectr", repos = c("https://ddauber.r-universe.dev", "https://cloud.r-project.org"))
+install.packages(
+  "pkginspectr",
+  repos = c("https://ddauber.r-universe.dev", "https://cloud.r-project.org")
+)
 ```
 
-Alternatively, install the development version from GitHub:
+Or install the development version from GitHub:
 
 ``` r
 
@@ -47,168 +42,183 @@ Alternatively, install the development version from GitHub:
 pak::pak("ddauber/pkginspectr")
 ```
 
-## Inspect a package
+## A quick tour
 
-Want a quick overview of what’s inside an R package?
-[`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md)
-counts files, R scripts, tests, documentation and data. Here we use the
-small example package that ships with `pkginspectr`:
+pkginspectr is designed with the tidyverse in mind and plays well with
+it. Its results are ordinary tibbles, so dplyr, tidyr, purrr and ggplot2
+extend what you can do with the data; the vignettes show how. The tour
+below uses pkginspectr alone:
 
 ``` r
 
 library(pkginspectr)
-
-pkg_structure(pkginspectr_example())
-#> Inspecting examplepkg...
-#> # pkginspectr: Package structure, 1 package
-#> # A tibble:    1 × 11
-#>   package    version num_files num_dirs num_r_files num_function_r_files
-#>   <chr>      <chr>       <int>    <int>       <int>                <int>
-#> 1 examplepkg 1.2.3           9        6           2                    1
-#> # ℹ 5 more variables: num_non_function_r_files <int>, num_test_files <int>,
-#> #   num_vignettes <int>, num_docs <int>, num_data_files <int>
 ```
 
-`path` can be a local folder, a GitHub repository (`"owner/repo"`,
-optionally `"owner/repo@v1.0.0"`) or a CRAN package (`"desc"`, or an
-older release such as `"cran::desc@1.4.0"`). Downloads are cached for
-the rest of the R session, or across sessions with
-`cache = "persistent"`.
+### Inspect and compare packages
 
-## Compute code statistics
-
-Go beyond file counts and see how much code is really there.
-[`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-breaks the lines in `R/`, `tests/` and `data-raw/` down by type (code,
-comment, roxygen, blank) and by location; each breakdown adds up to
-`total_lines`.
+[`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
+returns one row per package: files, tests, help pages and data, plus
+lines of code, comments and roxygen documentation. Give it CRAN names,
+GitHub repositories (`"r-lib/cli"`) or local folders (`"."`):
 
 ``` r
 
-pkg_lines(pkginspectr_example())
-#> Counting lines in examplepkg...
-#> # pkginspectr: Lines of code, 1 package
-#> # A tibble:    1 × 11
-#>   package version total_lines code_lines comment_lines roxygen_lines blank_lines
-#>   <chr>   <chr>         <int>      <int>         <int>         <int>       <int>
-#> 1 exampl… 1.2.3            32         21             2             4           5
-#> # ℹ 4 more variables: r_lines <int>, test_lines <int>, other_lines <int>,
+pkg_inspect(c("dplyr", "fs", "cli"))
+#> # pkginspectr: Package summary, 3 packages
+#> # A tibble:    3 × 20
+#>   package version n_files n_dirs n_r_files n_function_r_files
+#>   <chr>   <chr>     <int>  <int>     <int>              <int>
+#> 1 dplyr   1.2.1       451     13       106                 97
+#> 2 fs      2.1.0       127     15        22                 21
+#> 3 cli     3.6.6       474     36        74                 70
+#> # ℹ 14 more variables: n_non_function_r_files <int>, n_test_files <int>,
+#> #   n_vignettes <int>, n_docs <int>, n_data_files <int>, total_lines <int>,
+#> #   code_lines <int>, comment_lines <int>, roxygen_lines <int>,
+#> #   blank_lines <int>, r_lines <int>, test_lines <int>, other_lines <int>,
 #> #   function_lines <int>
 ```
 
-Files listed in `.Rbuildignore` are skipped by default; use
-`include_ignored = TRUE` to count them too. Need both tables?
-[`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-returns them together and downloads each package only once.
+You get the raw counts; what you make of them is up to you.
 
-## Visualise in the console
+### Look at individual functions
 
-No need for heavy graphics —
-[`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md),
-or simply [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
-renders Unicode bar charts right in your terminal. Each metric is shown
-as a share of its total:
+[`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
+goes one level deeper, with one row per function:
 
 ``` r
 
-pkg_lines(pkginspectr_example()) |>
-  plot()
-#> Counting lines in examplepkg...
+pkg_functions("fs")
+#> # pkginspectr: Functions, 175 functions in 1 package
+#> # A tibble:    175 × 9
+#>    package version file       location name      line code_lines n_args exported
+#>    <chr>   <chr>   <chr>      <chr>    <chr>    <int>      <int>  <int> <lgl>   
+#>  1 fs      2.1.0   R/access.R R        file_ac…    25          7      2 TRUE    
+#>  2 fs      2.1.0   R/access.R R        file_ex…    37          4      1 TRUE    
+#>  3 fs      2.1.0   R/access.R R        dir_exi…    44          6      1 TRUE    
+#>  4 fs      2.1.0   R/access.R R        link_ex…    55          4      1 TRUE    
+#>  5 fs      2.1.0   R/copy.R   R        file_co…    47         17      3 TRUE    
+#>  6 fs      2.1.0   R/copy.R   R        dir_copy    74         42      3 TRUE    
+#>  7 fs      2.1.0   R/copy.R   R        link_co…   124         12      3 TRUE    
+#>  8 fs      2.1.0   R/create.R R        file_cr…    37          8      3 TRUE    
+#>  9 fs      2.1.0   R/create.R R        dir_cre…    50         37      5 TRUE    
+#> 10 fs      2.1.0   R/create.R R        link_cr…    98         16      3 TRUE    
+#> # ℹ 165 more rows
+```
+
+### Travel back in time
+
+[`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)
+lists every CRAN release of a package, so you can see how many there are
+before you download anything:
+
+``` r
+
+pkg_versions("desc")
+#> # A tibble: 10 × 4
+#>    package version date       current
+#>    <chr>   <chr>   <date>     <lgl>  
+#>  1 desc    1.0.0   2016-05-13 FALSE  
+#>  2 desc    1.0.1   2016-09-22 FALSE  
+#>  3 desc    1.1.0   2017-01-27 FALSE  
+#>  4 desc    1.1.1   2017-08-03 FALSE  
+#>  5 desc    1.2.0   2018-05-01 FALSE  
+#>  6 desc    1.3.0   2021-03-05 FALSE  
+#>  7 desc    1.4.0   2021-09-28 FALSE  
+#>  8 desc    1.4.1   2022-03-06 FALSE  
+#>  9 desc    1.4.2   2022-09-08 FALSE  
+#> 10 desc    1.4.3   2023-12-10 TRUE
+```
+
+[`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
+then inspects the package across its releases, five spread over its life
+by default:
+
+``` r
+
+history <- pkg_history("desc")
+history
+#> # pkginspectr: Package history of desc, 5 releases
+#> # A tibble:    5 × 21
+#>   package version date       n_files n_dirs n_r_files n_function_r_files
+#>   <chr>   <chr>   <date>       <int>  <int>     <int>              <int>
+#> 1 desc    1.0.0   2016-05-13      83      7        15                 14
+#> 2 desc    1.1.0   2017-01-27     119      8        19                 18
+#> 3 desc    1.3.0   2021-03-05     134      8        20                 19
+#> 4 desc    1.4.1   2022-03-06     141      9        21                 19
+#> 5 desc    1.4.3   2023-12-10     142      9        22                 20
+#> # ℹ 14 more variables: n_non_function_r_files <int>, n_test_files <int>,
+#> #   n_vignettes <int>, n_docs <int>, n_data_files <int>, total_lines <int>,
+#> #   code_lines <int>, comment_lines <int>, roxygen_lines <int>,
+#> #   blank_lines <int>, r_lines <int>, test_lines <int>, other_lines <int>,
+#> #   function_lines <int>
+```
+
+### Plot it
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws Unicode
+bar charts right in your console, no graphics device or extra packages
+needed. Here are code and test lines of desc across its releases, one
+chart per metric:
+
+``` r
+
+plot(history[c("package", "version", "code_lines", "test_lines")], type = "metric")
+#> ── pkginspectr: Lines of code ──────────────────────────────────────────────────
+#> 
+#> code_lines
+#> desc 1.0.0  ▏██████████████▕ 2,172
+#> desc 1.1.0  ▏███████████████████▕ 2,935
+#> desc 1.3.0  ▏███████████████████████▕ 3,628
+#> desc 1.4.1  ▏████████████████████████▕ 3,857
+#> desc 1.4.3  ▏█████████████████████████▕ 3,945
+#> 
+#> test_lines
+#> desc 1.0.0  ▏█████████████▕ 1,243
+#> desc 1.1.0  ▏█████████████████▕ 1,635
+#> desc 1.3.0  ▏███████████████████████▕ 2,214
+#> desc 1.4.1  ▏████████████████████████▕ 2,334
+#> desc 1.4.3  ▏█████████████████████████▕ 2,382
+```
+
+Or break one package down by line type:
+
+``` r
+
+result <- pkg_inspect(pkginspectr_example(), quiet = TRUE)
+plot(result[c(
+  "package", "version", "code_lines", "comment_lines",
+  "roxygen_lines", "blank_lines", "total_lines"
+)])
 #> ── pkginspectr: Lines of code ──────────────────────────────────────────────────
 #> 
 #> ── examplepkg 1.2.3 ────────────────────────────────────────────────────────────
 #> Lines (share of total_lines)
-#> total_lines     32  100.0%  ▏████████████████████████████████████████▕
-#> code_lines      21   65.6%  ▏██████████████████████████▕
-#> comment_lines    2    6.2%  ▏██▕
-#> roxygen_lines    4   12.5%  ▏█████▕
-#> blank_lines      5   15.6%  ▏██████▕
-#> r_lines         25   78.1%  ▏███████████████████████████████▕
-#> test_lines       7   21.9%  ▏█████████▕
-#> other_lines      0    0.0%  ▏▕
-#> function_lines   7   21.9%  ▏█████████▕
+#> code_lines     21   65.6%  ▏██████████████████████████▕
+#> comment_lines   2    6.2%  ▏██▕
+#> roxygen_lines   4   12.5%  ▏█████▕
+#> blank_lines     5   15.6%  ▏██████▕
+#> total_lines    32  100.0%  ▏████████████████████████████████████████▕
 ```
 
-You can customise the look to meet your needs: bars are just glyphs and
-ANSI colours, so you can tweak:
+For publication-ready figures, `autoplot()` draws the same results with
+ggplot2; the vignettes below show how.
 
-- colours (`text_col`, `bar_col`, `bg_col`),
-- bar shape (`glyph`, `start`, `end`),
-- scale/fit (`max_bars`), or
-- add a custom title (`title`).
+## Learn more
 
-## Compare multiple packages
+- [Get
+  started](https://ddauber.github.io/pkginspectr/articles/pkginspectr.html):
+  a guided tour of every function and both kinds of plots.
+- [Following packages across CRAN
+  releases](https://ddauber.github.io/pkginspectr/articles/history.html):
+  plan and run a history analysis of one package or many.
+- [Comparing packages of different
+  sizes](https://ddauber.github.io/pkginspectr/articles/ratios.html):
+  turn raw counts into ratios, such as tests per line of code.
+- [Function
+  reference](https://ddauber.github.io/pkginspectr/reference/index.html).
 
-Compare packages side by side — perfect for exploring codebases or
-teaching.
-
-``` r
-
-pkg_structure(c(
-  "ddauber/pkginspectr",
-  "ddauber/tidycomp",
-  "ddauber/r4np"
-)) |>
-  pkg_plot(type = "metric")
-#> ── pkginspectr: Package structure ──────────────────────────────────────────────
-#> 
-#> num_files
-#> pkginspectr  ▏█████████████████▕ 48
-#> tidycomp     ▏█████████████████████▕ 61
-#> r4np         ▏█████████████████████████▕ 71
-#> 
-#> num_dirs
-#> pkginspectr  ▏██████████████████████▕ 15
-#> tidycomp     ▏███████▕  5
-#> r4np         ▏█████████████████████████▕ 17
-#> 
-#> num_r_files
-#> pkginspectr  ▏█████████████████████████▕ 11
-#> tidycomp     ▏█████████████████████████▕ 11
-#> r4np         ▏███████████▕  5
-#> 
-#> num_function_r_files
-#> pkginspectr  ▏███████████████████████▕ 10
-#> tidycomp     ▏█████████████████████████▕ 11
-#> r4np         ▏█████████▕  4
-#> 
-#> num_non_function_r_files
-#> pkginspectr  ▏█████████████████████████▕  1
-#> tidycomp     ▏▕  0
-#> r4np         ▏█████████████████████████▕  1
-#> 
-#> num_test_files
-#> pkginspectr  ▏█████████████████▕ 10
-#> tidycomp     ▏█████████████████████████▕ 15
-#> r4np         ▏███████▕  4
-#> 
-#> num_vignettes
-#> pkginspectr  ▏█████████████████████████▕  1
-#> tidycomp     ▏▕  0
-#> r4np         ▏▕  0
-#> 
-#> num_docs
-#> pkginspectr  ▏███████▕  8
-#> tidycomp     ▏█████████████████████████▕ 29
-#> r4np         ▏██████████████████████▕ 25
-#> 
-#> num_data_files
-#> pkginspectr  ▏▕  0
-#> tidycomp     ▏▕  0
-#> r4np         ▏█████████████████████████▕ 21
-```
-
-Here `type = "metric"` switches from a per‑package breakdown to a
-metric‑centric view: one panel per metric, with bars scaled to the
-largest package.
-
-See
-[`vignette("pkginspectr")`](https://ddauber.github.io/pkginspectr/articles/pkginspectr.md)
-for a full tour.
-
-This package is meant to be a small and fun package with some useful
-functionality. Enjoy exploring your own R packages (as much as others’
-packages)!
+pkginspectr is a small, playful package. Have fun poking around your own
+packages, and everyone else’s!
 
 # Package index
 
@@ -216,12 +226,8 @@ packages)!
 
 Count files and lines of code in local, GitHub or CRAN packages.
 
-- [`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-  : Summarise package structure and lines of code
-- [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md)
-  : Count files and folders in packages
-- [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-  : Count lines of R code in packages
+- [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
+  : Inspect the files and lines of code of packages
 - [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
   : List the functions defined in packages
 
@@ -232,13 +238,17 @@ Follow a CRAN package across its releases.
 - [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
   : Follow a package across its CRAN releases
 - [`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)
-  : List the CRAN releases of a package
+  : List the CRAN releases of packages
 
 ## Visualise
 
 - [`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
   [`plot(`*`<pkginspectr_tbl>`*`)`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
   : Plot package statistics in the console
+- [`autoplot(`*`<pkginspectr_tbl>`*`)`](https://ddauber.github.io/pkginspectr/reference/autoplot.pkginspectr_tbl.md)
+  : Plot package statistics with ggplot2
+- [`pkg_long()`](https://ddauber.github.io/pkginspectr/reference/pkg_long.md)
+  : Reshape package statistics to long format
 
 ## Helpers
 
@@ -249,7 +259,9 @@ Follow a CRAN package across its releases.
 
 # Articles
 
-### All vignettes
+### Articles
 
-- [Get started with
-  pkginspectr](https://ddauber.github.io/pkginspectr/articles/pkginspectr.md):
+- [Following packages across CRAN
+  releases](https://ddauber.github.io/pkginspectr/articles/history.md):
+- [Comparing packages of different
+  sizes](https://ddauber.github.io/pkginspectr/articles/ratios.md):

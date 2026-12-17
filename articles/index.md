@@ -1,6 +1,8 @@
 # Articles
 
-### All vignettes
+### Articles
 
-- [Get started with
-  pkginspectr](https://ddauber.github.io/pkginspectr/articles/pkginspectr.md):
+- [Following packages across CRAN
+  releases](https://ddauber.github.io/pkginspectr/articles/history.md):
+- [Comparing packages of different
+  sizes](https://ddauber.github.io/pkginspectr/articles/ratios.md):

@@ -3,12 +3,18 @@
 pkginspectr answers simple questions about R packages: how many files,
 tests and help pages does a package have, and how many of its lines are
 code, comments or documentation? It works on local folders, GitHub
-repositories and CRAN packages, returns tidy tibbles, and draws bar
-charts right in the console.
+repositories and CRAN packages.
+
+pkginspectr is designed with the tidyverse in mind and plays well with
+it. Its results are ordinary tibbles, so dplyr, tidyr, purrr and ggplot2
+extend what you can do with the data. This vignette uses dplyr and
+ggplot2:
 
 ``` r
 
 library(pkginspectr)
+library(dplyr)
+library(ggplot2)
 ```
 
 ## A package to play with
@@ -45,43 +51,37 @@ releases, GitHub tags and commits) are kept across sessions too.
 [`pkg_cache_clear()`](https://ddauber.github.io/pkginspectr/reference/pkg_cache_clear.md)
 empties the cache.
 
-## Files and folders: `pkg_structure()`
+## Files and lines: `pkg_inspect()`
+
+[`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
+returns one row per package with everything pkginspectr counts. For
+GitHub or CRAN packages it downloads each package only once.
 
 ``` r
 
-pkg_structure(example)
-#> Inspecting examplepkg...
-#> # pkginspectr: Package structure, 1 package
-#> # A tibble:    1 × 11
-#>   package    version num_files num_dirs num_r_files num_function_r_files
-#>   <chr>      <chr>       <int>    <int>       <int>                <int>
-#> 1 examplepkg 1.2.3           9        6           2                    1
-#> # ℹ 5 more variables: num_non_function_r_files <int>, num_test_files <int>,
-#> #   num_vignettes <int>, num_docs <int>, num_data_files <int>
-```
-
-`num_r_files` counts the scripts in `R/`, split into files that define
-at least one function and files that do not. `num_test_files` counts R
-files under `tests/`.
-
-## Lines of code: `pkg_lines()`
-
-``` r
-
-lines <- pkg_lines(example)
-#> Counting lines in examplepkg...
-lines
-#> # pkginspectr: Lines of code, 1 package
-#> # A tibble:    1 × 11
-#>   package version total_lines code_lines comment_lines roxygen_lines blank_lines
-#>   <chr>   <chr>         <int>      <int>         <int>         <int>       <int>
-#> 1 exampl… 1.2.3            32         21             2             4           5
-#> # ℹ 4 more variables: r_lines <int>, test_lines <int>, other_lines <int>,
+result <- pkg_inspect(example)
+#> ℹ Inspecting examplepkg 1.2.3
+#> ✔ Inspected examplepkg 1.2.3 [45ms]
+#> 
+result
+#> # pkginspectr: Package summary, 1 package
+#> # A tibble:    1 × 20
+#>   package    version n_files n_dirs n_r_files n_function_r_files
+#>   <chr>      <chr>     <int>  <int>     <int>              <int>
+#> 1 examplepkg 1.2.3         9      6         2                  1
+#> # ℹ 14 more variables: n_non_function_r_files <int>, n_test_files <int>,
+#> #   n_vignettes <int>, n_docs <int>, n_data_files <int>, total_lines <int>,
+#> #   code_lines <int>, comment_lines <int>, roxygen_lines <int>,
+#> #   blank_lines <int>, r_lines <int>, test_lines <int>, other_lines <int>,
 #> #   function_lines <int>
 ```
 
-The columns break `total_lines` down in two ways, and each adds up to
-the total:
+The `n_*` columns count files. `n_r_files` counts the scripts in `R/`,
+split into files that define at least one function and files that do
+not. `n_test_files` counts R files under `tests/`.
+
+The `*_lines` columns break `total_lines` down in two ways, and each
+adds up to the total:
 
 - **by type**: `code_lines`, `comment_lines`, `roxygen_lines` and
   `blank_lines`;
@@ -90,10 +90,18 @@ the total:
 
 ``` r
 
-with(lines, code_lines + comment_lines + roxygen_lines + blank_lines)
-#> [1] 32
-with(lines, r_lines + test_lines + other_lines)
-#> [1] 32
+result |>
+  transmute(
+    package,
+    total_lines,
+    by_type = code_lines + comment_lines + roxygen_lines + blank_lines,
+    by_location = r_lines + test_lines + other_lines
+  )
+#> # pkginspectr: Lines of code, 1 package
+#> # A tibble:    1 × 4
+#>   package    total_lines by_type by_location
+#>   <chr>            <int>   <int>       <int>
+#> 1 examplepkg          32      32          32
 ```
 
 `function_lines` counts the code lines inside function definitions, so
@@ -105,26 +113,22 @@ open a block, and functions are found however they are written: with
 `<-`, with `=`, as `\(x)` lambdas, or as anonymous functions passed to
 other calls.
 
-## Everything at once: `pkg_summary()`
-
-[`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-combines both tables. For GitHub or CRAN packages it downloads each
-package only once, so it is the quickest way to get everything:
+The table is wide on purpose: pick the columns you need with
+[`select()`](https://dplyr.tidyverse.org/reference/select.html) and its
+helpers.
 
 ``` r
 
-pkg_summary(example)
-#> Summarising examplepkg...
-#> # pkginspectr: Package summary, 1 package
-#> # A tibble:    1 × 20
-#>   package    version num_files num_dirs num_r_files num_function_r_files
-#>   <chr>      <chr>       <int>    <int>       <int>                <int>
-#> 1 examplepkg 1.2.3           9        6           2                    1
-#> # ℹ 14 more variables: num_non_function_r_files <int>, num_test_files <int>,
-#> #   num_vignettes <int>, num_docs <int>, num_data_files <int>,
-#> #   total_lines <int>, code_lines <int>, comment_lines <int>,
-#> #   roxygen_lines <int>, blank_lines <int>, r_lines <int>, test_lines <int>,
-#> #   other_lines <int>, function_lines <int>
+lines <- result |>
+  select(package, version, ends_with("_lines"))
+lines
+#> # pkginspectr: Lines of code, 1 package
+#> # A tibble:    1 × 11
+#>   package version total_lines code_lines comment_lines roxygen_lines blank_lines
+#>   <chr>   <chr>         <int>      <int>         <int>         <int>       <int>
+#> 1 exampl… 1.2.3            32         21             2             4           5
+#> # ℹ 4 more variables: r_lines <int>, test_lines <int>, other_lines <int>,
+#> #   function_lines <int>
 ```
 
 ## Individual functions: `pkg_functions()`
@@ -136,7 +140,9 @@ size, number of arguments and whether the package exports it:
 ``` r
 
 fns <- pkg_functions(example)
-#> Listing functions in examplepkg...
+#> ℹ Listing functions in examplepkg 1.2.3
+#> ✔ Listed functions in examplepkg 1.2.3 [38ms]
+#> 
 fns
 #> # pkginspectr: Functions, 3 functions in 1 package
 #> # A tibble:    3 × 9
@@ -152,157 +158,60 @@ of the package is internal?” one-liners:
 
 ``` r
 
-fns[order(fns$code_lines, decreasing = TRUE), c("name", "code_lines")]
-#> Warning: Unknown or uninitialised column: `package`.
-#> # pkginspectr: Functions, 3 functions in 0 packages
-#> # A tibble:    3 × 2
-#>   name    code_lines
-#>   <chr>        <int>
-#> 1 add_one          3
-#> 2 compose          3
-#> 3 square           1
-table(exported = fns$exported)
-#> exported
-#> FALSE  TRUE 
-#>     2     1
+fns |>
+  arrange(desc(code_lines)) |>
+  select(name, code_lines, exported)
+#> # A tibble: 3 × 3
+#>   name    code_lines exported
+#>   <chr>        <int> <lgl>   
+#> 1 add_one          3 TRUE    
+#> 2 compose          3 FALSE   
+#> 3 square           1 FALSE
+
+fns |>
+  count(exported)
+#> # A tibble: 2 × 2
+#>   exported     n
+#>   <lgl>    <int>
+#> 1 FALSE        2
+#> 2 TRUE         1
 ```
+
+`exported` is `NA` for functions outside `R/`, such as helpers in
+`tests/`.
 
 ## Following a package over time
 
 [`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)
-lists every CRAN release of a package with its date, and
+lists every CRAN release of one or more packages, and
 [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
 runs
-[`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-on several of them. By default it picks five releases spread across the
-package’s history, always including the first and the latest:
+[`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
+on several releases of a package, five spread across its history by
+default:
 
 ``` r
 
-pkg_versions("dplyr")
+pkg_versions("dplyr") |>
+  count(package)
 
-history <- pkg_history("dplyr")
-history |>
-  dplyr::select(package, version, date, num_r_files, code_lines)
+pkg_history("dplyr") |>
+  autoplot(metrics = c("code_lines", "test_lines"))
 ```
 
-Plot it with `type = "metric"` to see each metric grow release by
-release. Rows are labelled with their version:
+Each release is a separate download, so check how many there are before
+analysing many.
+[`vignette("history")`](https://ddauber.github.io/pkginspectr/articles/history.md)
+walks through a full analysis.
 
-``` r
+## Raw data, your analysis
 
-pkg_plot(history, type = "metric")
-```
-
-Use `versions` to pick releases yourself, and `cache = "persistent"` to
-keep them for next time, since old releases never change:
-
-``` r
-
-pkg_history("dplyr", versions = c("0.8.0", "1.0.0", "1.1.0"), cache = "persistent")
-```
-
-## Derived metrics
-
-pkginspectr returns raw counts on purpose: they are unambiguous and add
-up. Ratios are often more useful, especially when comparing packages of
-very different sizes, and each is a single line of dplyr. Copy the ones
-you need.
-
-``` r
-
-library(dplyr, warn.conflicts = FALSE)
-
-summary <- pkg_summary(example, quiet = TRUE)
-```
-
-### Package-level ratios
-
-``` r
-
-summary |>
-  transmute(
-    package,
-    # Lines in tests/ for every line in R/
-    test_to_code = test_lines / r_lines,
-    # Share of all lines that are comments or roxygen documentation
-    comment_density = (comment_lines + roxygen_lines) / total_lines,
-    # Share of code that sits inside function definitions
-    function_share = function_lines / code_lines,
-    # Average size of a script in R/
-    lines_per_r_file = r_lines / num_r_files
-  )
-#> # pkginspectr: Package statistics, 1 package
-#> # A tibble:    1 × 5
-#>   package    test_to_code comment_density function_share lines_per_r_file
-#>   <chr>             <dbl>           <dbl>          <dbl>            <dbl>
-#> 1 examplepkg         0.28           0.188          0.333             12.5
-```
-
-`r_lines` includes the roxygen comments in `R/`, so `test_to_code` is a
-conservative measure: heavily documented packages score a little lower.
-
-### Function-level summaries
-
-[`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
-lends itself to per-package summaries of function size and API surface:
-
-``` r
-
-functions <- pkg_functions(example, quiet = TRUE) |>
-  filter(location == "R") |>
-  group_by(package) |>
-  summarise(
-    n_functions = n(),
-    n_exported = sum(exported, na.rm = TRUE),
-    share_internal = mean(!exported, na.rm = TRUE),
-    median_lines = median(code_lines),
-    longest = max(code_lines),
-    .groups = "drop"
-  )
-functions
-#> # A tibble: 1 × 6
-#>   package    n_functions n_exported share_internal median_lines longest
-#>   <chr>            <int>      <int>          <dbl>        <int>   <int>
-#> 1 examplepkg           3          1          0.667            3       3
-```
-
-### Combining tables
-
-Joining the two gives ratios that need both, such as help pages per
-exported function. `num_docs` counts every `.Rd` file, including
-package-level and internal topics, so treat it as a rough indicator:
-
-``` r
-
-summary |>
-  select(package, num_docs) |>
-  left_join(functions, by = "package") |>
-  transmute(package, num_docs, n_exported, docs_per_export = num_docs / n_exported)
-#> # pkginspectr: Package structure, 1 package
-#> # A tibble:    1 × 4
-#>   package    num_docs n_exported docs_per_export
-#>   <chr>         <int>      <int>           <dbl>
-#> 1 examplepkg        1          1               1
-```
-
-### Plotting derived metrics
-
-[`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
-works on any data frame with a `package` column, so derived metrics can
-be plotted too. Use `type = "metric"`, which scales each metric on its
-own, because ratios on different scales do not belong on one bar chart:
-
-``` r
-
-pkg_summary(c("r-lib/cli", "r-lib/fs", "desc"), quiet = TRUE) |>
-  transmute(
-    package,
-    test_to_code = test_lines / r_lines,
-    comment_density = (comment_lines + roxygen_lines) / total_lines
-  ) |>
-  pkg_plot(type = "metric", title = "Testing and documentation")
-```
+pkginspectr returns raw counts on purpose: they are unambiguous, they
+add up, and they carry no opinion about what makes a package good.
+Everything else is ordinary data work with dplyr.
+[`vignette("ratios")`](https://ddauber.github.io/pkginspectr/articles/ratios.md)
+shows how to turn counts into ratios, such as tests per line of code, to
+compare packages of very different sizes.
 
 ## What gets counted
 
@@ -318,15 +227,61 @@ release of the same package give comparable numbers. To count
 
 ``` r
 
-pkg_lines(".", include_ignored = TRUE)
+pkg_inspect(".", include_ignored = TRUE)
 ```
 
-## Plotting in the console
+## Plotting
 
+### With ggplot2
+
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+turns any result into a ggplot. `type = "metric"` (the default) compares
+packages, one panel per metric; `type = "package"` shows each metric’s
+share of the package total:
+
+``` r
+
+autoplot(lines, type = "package")
+```
+
+![Bar chart of each line-count column of examplepkg as a share of its
+total lines](pkginspectr_files/figure-html/unnamed-chunk-10-1.png)
+
+Pick the columns with `metrics`, and add to the result like any other
+ggplot:
+
+``` r
+
+pkg_inspect(c("r-lib/cli", "r-lib/fs", "desc")) |>
+  autoplot(metrics = c("code_lines", "test_lines", "n_r_files")) +
+  theme_bw()
+```
+
+For a chart of your own design,
+[`pkg_long()`](https://ddauber.github.io/pkginspectr/reference/pkg_long.md)
+reshapes the results to one row per package and metric, the shape
+ggplot2 expects. It is a shortcut for `tidyr::pivot_longer()` on the
+numeric columns:
+
+``` r
+
+lines |>
+  pkg_long(metrics = c("code_lines", "comment_lines", "roxygen_lines", "blank_lines")) |>
+  ggplot(aes(x = value, y = reorder(metric, value))) +
+  geom_col(fill = "#4670D4") +
+  labs(x = "Lines", y = NULL, title = "What examplepkg is made of")
+```
+
+![Horizontal bar chart of code, comment, roxygen and blank lines in
+examplepkg](pkginspectr_files/figure-html/unnamed-chunk-12-1.png)
+
+### In the console
+
+No graphics device at hand?
 [`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md),
 or simply [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
-draws bar charts in the console. The default view shows one panel per
-package, with each metric as a share of its total:
+draws bar charts right in the console. The default view shows one panel
+per package, with each metric as a share of its total:
 
 ``` r
 
@@ -351,7 +306,8 @@ instead, with bars scaled to the largest value:
 
 ``` r
 
-pkg_summary(c("r-lib/cli", "r-lib/fs", "desc")) |>
+pkg_inspect(c("r-lib/cli", "r-lib/fs", "desc")) |>
+  select(package, starts_with("n_")) |>
   pkg_plot(type = "metric")
 ```
 
@@ -390,12 +346,15 @@ messages off, for example in scripts or reports:
 
 ``` r
 
-pkg_lines(example, quiet = TRUE)
-#> # pkginspectr: Lines of code, 1 package
-#> # A tibble:    1 × 11
-#>   package version total_lines code_lines comment_lines roxygen_lines blank_lines
-#>   <chr>   <chr>         <int>      <int>         <int>         <int>       <int>
-#> 1 exampl… 1.2.3            32         21             2             4           5
-#> # ℹ 4 more variables: r_lines <int>, test_lines <int>, other_lines <int>,
+pkg_inspect(example, quiet = TRUE)
+#> # pkginspectr: Package summary, 1 package
+#> # A tibble:    1 × 20
+#>   package    version n_files n_dirs n_r_files n_function_r_files
+#>   <chr>      <chr>     <int>  <int>     <int>              <int>
+#> 1 examplepkg 1.2.3         9      6         2                  1
+#> # ℹ 14 more variables: n_non_function_r_files <int>, n_test_files <int>,
+#> #   n_vignettes <int>, n_docs <int>, n_data_files <int>, total_lines <int>,
+#> #   code_lines <int>, comment_lines <int>, roxygen_lines <int>,
+#> #   blank_lines <int>, r_lines <int>, test_lines <int>, other_lines <int>,
 #> #   function_lines <int>
 ```

@@ -1,12 +1,11 @@
 # Plot package statistics in the console
 
 Draw Unicode bar charts of results from
-[`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md),
-[`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
+[`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
 or
-[`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
+[`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
 directly in the console. Calling
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) on any of these
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) on these
 results does the same.
 
 ## Usage
@@ -34,11 +33,11 @@ plot(x, ...)
 - x:
 
   A result of
-  [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md),
-  [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
+  [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
   or
-  [`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md).
-  Any data frame with a `package` column and numeric columns also works.
+  [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md),
+  or a subset of its columns. Any data frame with a `package` column and
+  numeric columns also works.
 
 - type:
 
@@ -88,8 +87,8 @@ plot(x, ...)
 There are two views:
 
 - `type = "package"` draws one panel per package. Bars show each
-  metric's share of the package total: `num_files` for file counts and
-  `total_lines` for line counts. `num_dirs` counts folders rather than
+  metric's share of the package total: `n_files` for file counts and
+  `total_lines` for line counts. `n_dirs` counts folders rather than
   files, so it is shown without a bar.
 
 - `type = "metric"` draws one panel per metric, comparing packages. Bars
@@ -99,8 +98,11 @@ There are two views:
 ## Examples
 
 ``` r
-lines <- pkg_lines(pkginspectr_example())
-#> Counting lines in examplepkg...
+result <- pkg_inspect(pkginspectr_example(), quiet = TRUE)
+
+# Plot the line counts only
+line_cols <- grep("_lines$", names(result), value = TRUE)
+lines <- result[c("package", "version", line_cols)]
 
 # One panel per package
 pkg_plot(lines)

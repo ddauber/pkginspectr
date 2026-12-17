@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Tidy Tools for Inspecting and Comparing R Package Structure • pkginspectr</title>
+<title>Inspect and Compare the Structure of R Packages • pkginspectr</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Tidy Tools for Inspecting and Comparing R Package Structure">
-<meta name="description" content="Inspect the structure and source code of R packages from local folders, GitHub repositories or CRAN. Summarise file counts, folder structure and lines of code (blank, comment, roxygen, function and test lines) as tidy tibbles. Lines are classified with Rs own parser, and files excluded by .Rbuildignore' are skipped, so local folders and released packages can be compared on equal terms. Compare several packages side by side and visualise the results as Unicode bar charts in the console.">
-<meta property="og:description" content="Inspect the structure and source code of R packages from local folders, GitHub repositories or CRAN. Summarise file counts, folder structure and lines of code (blank, comment, roxygen, function and test lines) as tidy tibbles. Lines are classified with Rs own parser, and files excluded by .Rbuildignore' are skipped, so local folders and released packages can be compared on equal terms. Compare several packages side by side and visualise the results as Unicode bar charts in the console.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Inspect and Compare the Structure of R Packages">
+<meta name="description" content="Inspect the structure and source code of R packages from local folders, GitHub repositories or the Comprehensive R Archive Network (CRAN). Summarise file counts, folder structure and lines of code (blank, comment, roxygen, function and test lines) as tidy tibbles. Lines are classified with Rs own parser, and files excluded by .Rbuildignore are skipped, so local folders and released packages can be compared on equal terms. Compare several packages side by side and visualise the results as Unicode bar charts in the console or with ggplot2'.">
+<meta property="og:description" content="Inspect the structure and source code of R packages from local folders, GitHub repositories or the Comprehensive R Archive Network (CRAN). Summarise file counts, folder structure and lines of code (blank, comment, roxygen, function and test lines) as tidy tibbles. Lines are classified with Rs own parser, and files excluded by .Rbuildignore are skipped, so local folders and released packages can be compared on equal terms. Compare several packages side by side and visualise the results as Unicode bar charts in the console or with ggplot2'.">
 <meta property="og:image" content="https://ddauber.github.io/pkginspectr/logo.png">
 </head>
 <body>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pkginspectr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,13 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/pkginspectr.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/history.html">Following packages across CRAN releases</a></li>
+    <li><a class="dropdown-item" href="articles/ratios.html">Comparing packages of different sizes</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -55,157 +62,179 @@
 </div>
 <!-- badges: start -->
 
-<p><code>pkginspectr</code> lets you peek inside R packages. It inspects local folders as well as packages downloaded from GitHub or CRAN and returns tidy tibbles that are easy to work with.</p>
-<p>Key functions include:</p>
+<p>Ever wondered what is actually inside an R package? pkginspectr lets you peek inside any package, whether it is a local folder, a GitHub repository or on CRAN, and even travel back through its CRAN releases. It counts files, lines and functions, and hands everything back as tidy tibbles, ready for dplyr, tidyr and ggplot2.</p>
+<div class="section level2">
+<h2 id="what-can-you-do-with-it">What can you do with it?<a class="anchor" aria-label="anchor" href="#what-can-you-do-with-it"></a>
+</h2>
 <ul>
 <li>
-<code><a href="reference/pkg_structure.html">pkg_structure()</a></code> – counts files, folders, R scripts, tests, docs and data.</li>
+<strong>Size up a package before you depend on it.</strong> How big is it, how much of it is tested, and how much is documented?</li>
 <li>
-<code><a href="reference/pkg_lines.html">pkg_lines()</a></code> – counts lines of code, comments, roxygen and blank lines, in <code>R/</code> and in tests.</li>
+<strong>See how your package stacks up.</strong> Put it next to the packages you admire and compare them metric by metric.</li>
 <li>
-<code><a href="reference/pkg_summary.html">pkg_summary()</a></code> – both of the above in one table.</li>
+<strong>Watch a package grow up.</strong> Follow a CRAN package from its first release to today.</li>
 <li>
-<code><a href="reference/pkg_functions.html">pkg_functions()</a></code> – one row per function, with its size, arguments and whether it is exported.</li>
+<strong>Find the heavyweights.</strong> Which functions are the longest, and how much of a package is exported?</li>
 <li>
-<code><a href="reference/pkg_history.html">pkg_history()</a></code> – follows a CRAN package across its releases (see <code><a href="reference/pkg_versions.html">pkg_versions()</a></code>).</li>
+<strong>Check what you ship.</strong> Counts follow <code>.Rbuildignore</code>, so you see your package the way <code>R CMD build</code> does.</li>
 <li>
-<code><a href="reference/pkg_plot.html">pkg_plot()</a></code> (or just <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>) – draws simple but customisable bar charts of the results in the console.</li>
+<strong>Show students around.</strong> Real packages make a great tour of what lives in <code>R/</code>, <code>tests/</code> and <code>man/</code>.</li>
 </ul>
-<p>Counts are designed to be trustworthy: lines are classified with R’s own parser, and only files that <code>R CMD build</code> would ship are counted (<code>.Rbuildignore</code>, <code>.git/</code> and friends are skipped), so a local folder and a CRAN release of the same package give comparable results.</p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the latest version from R-universe, which provides pre-built binaries for Windows and macOS (no compiling needed):</p>
+<p>Install the latest version from R-universe, which provides pre-built binaries for Windows and macOS:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pkginspectr"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://ddauber.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Alternatively, install the development version from GitHub:</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
+<span>  <span class="st">"pkginspectr"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://ddauber.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Or install the development version from GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"ddauber/pkginspectr"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="inspect-a-package">Inspect a package<a class="anchor" aria-label="anchor" href="#inspect-a-package"></a>
+<h2 id="a-quick-tour">A quick tour<a class="anchor" aria-label="anchor" href="#a-quick-tour"></a>
 </h2>
-<p>Want a quick overview of what’s inside an R package? <code><a href="reference/pkg_structure.html">pkg_structure()</a></code> counts files, R scripts, tests, documentation and data. Here we use the small example package that ships with <code>pkginspectr</code>:</p>
+<p>pkginspectr is designed with the tidyverse in mind and plays well with it. Its results are ordinary tibbles, so dplyr, tidyr, purrr and ggplot2 extend what you can do with the data; the vignettes show how. The tour below uses pkginspectr alone:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ddauber.github.io/pkginspectr/">pkginspectr</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/pkg_structure.html">pkg_structure</a></span><span class="op">(</span><span class="fu"><a href="reference/pkginspectr_example.html">pkginspectr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Inspecting examplepkg...</span></span>
-<span><span class="co">#&gt; # pkginspectr: Package structure, 1 package</span></span>
-<span><span class="co">#&gt; # A tibble:    1 × 11</span></span>
-<span><span class="co">#&gt;   package    version num_files num_dirs num_r_files num_function_r_files</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;       &lt;int&gt;    &lt;int&gt;       &lt;int&gt;                &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 examplepkg 1.2.3           9        6           2                    1</span></span>
-<span><span class="co">#&gt; # ℹ 5 more variables: num_non_function_r_files &lt;int&gt;, num_test_files &lt;int&gt;,</span></span>
-<span><span class="co">#&gt; #   num_vignettes &lt;int&gt;, num_docs &lt;int&gt;, num_data_files &lt;int&gt;</span></span></code></pre></div>
-<p><code>path</code> can be a local folder, a GitHub repository (<code>"owner/repo"</code>, optionally <code>"owner/repo@v1.0.0"</code>) or a CRAN package (<code>"desc"</code>, or an older release such as <code>"cran::desc@1.4.0"</code>). Downloads are cached for the rest of the R session, or across sessions with <code>cache = "persistent"</code>.</p>
-</div>
-<div class="section level2">
-<h2 id="compute-code-statistics">Compute code statistics<a class="anchor" aria-label="anchor" href="#compute-code-statistics"></a>
-</h2>
-<p>Go beyond file counts and see how much code is really there. <code><a href="reference/pkg_lines.html">pkg_lines()</a></code> breaks the lines in <code>R/</code>, <code>tests/</code> and <code>data-raw/</code> down by type (code, comment, roxygen, blank) and by location; each breakdown adds up to <code>total_lines</code>.</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ddauber.github.io/pkginspectr/">pkginspectr</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="inspect-and-compare-packages">Inspect and compare packages<a class="anchor" aria-label="anchor" href="#inspect-and-compare-packages"></a>
+</h3>
+<p><code><a href="reference/pkg_inspect.html">pkg_inspect()</a></code> returns one row per package: files, tests, help pages and data, plus lines of code, comments and roxygen documentation. Give it CRAN names, GitHub repositories (<code>"r-lib/cli"</code>) or local folders (<code>"."</code>):</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_lines.html">pkg_lines</a></span><span class="op">(</span><span class="fu"><a href="reference/pkginspectr_example.html">pkginspectr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counting lines in examplepkg...</span></span>
-<span><span class="co">#&gt; # pkginspectr: Lines of code, 1 package</span></span>
-<span><span class="co">#&gt; # A tibble:    1 × 11</span></span>
-<span><span class="co">#&gt;   package version total_lines code_lines comment_lines roxygen_lines blank_lines</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;         &lt;int&gt;      &lt;int&gt;         &lt;int&gt;         &lt;int&gt;       &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 exampl… 1.2.3            32         21             2             4           5</span></span>
-<span><span class="co">#&gt; # ℹ 4 more variables: r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_inspect.html">pkg_inspect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dplyr"</span>, <span class="st">"fs"</span>, <span class="st">"cli"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # pkginspectr: Package summary, 3 packages</span></span>
+<span><span class="co">#&gt; # A tibble:    3 × 20</span></span>
+<span><span class="co">#&gt;   package version n_files n_dirs n_r_files n_function_r_files</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;     &lt;int&gt;  &lt;int&gt;     &lt;int&gt;              &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 dplyr   1.2.1       451     13       106                 97</span></span>
+<span><span class="co">#&gt; 2 fs      2.1.0       127     15        22                 21</span></span>
+<span><span class="co">#&gt; 3 cli     3.6.6       474     36        74                 70</span></span>
+<span><span class="co">#&gt; # ℹ 14 more variables: n_non_function_r_files &lt;int&gt;, n_test_files &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   n_vignettes &lt;int&gt;, n_docs &lt;int&gt;, n_data_files &lt;int&gt;, total_lines &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   code_lines &lt;int&gt;, comment_lines &lt;int&gt;, roxygen_lines &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   blank_lines &lt;int&gt;, r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span>
 <span><span class="co">#&gt; #   function_lines &lt;int&gt;</span></span></code></pre></div>
-<p>Files listed in <code>.Rbuildignore</code> are skipped by default; use <code>include_ignored = TRUE</code> to count them too. Need both tables? <code><a href="reference/pkg_summary.html">pkg_summary()</a></code> returns them together and downloads each package only once.</p>
+<p>You get the raw counts; what you make of them is up to you.</p>
 </div>
-<div class="section level2">
-<h2 id="visualise-in-the-console">Visualise in the console<a class="anchor" aria-label="anchor" href="#visualise-in-the-console"></a>
-</h2>
-<p>No need for heavy graphics — <code><a href="reference/pkg_plot.html">pkg_plot()</a></code>, or simply <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, renders Unicode bar charts right in your terminal. Each metric is shown as a share of its total:</p>
+<div class="section level3">
+<h3 id="look-at-individual-functions">Look at individual functions<a class="anchor" aria-label="anchor" href="#look-at-individual-functions"></a>
+</h3>
+<p><code><a href="reference/pkg_functions.html">pkg_functions()</a></code> goes one level deeper, with one row per function:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_lines.html">pkg_lines</a></span><span class="op">(</span><span class="fu"><a href="reference/pkginspectr_example.html">pkginspectr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Counting lines in examplepkg...</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_functions.html">pkg_functions</a></span><span class="op">(</span><span class="st">"fs"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # pkginspectr: Functions, 175 functions in 1 package</span></span>
+<span><span class="co">#&gt; # A tibble:    175 × 9</span></span>
+<span><span class="co">#&gt;    package version file       location name      line code_lines n_args exported</span></span>
+<span><span class="co">#&gt;    &lt;chr&gt;   &lt;chr&gt;   &lt;chr&gt;      &lt;chr&gt;    &lt;chr&gt;    &lt;int&gt;      &lt;int&gt;  &lt;int&gt; &lt;lgl&gt;   </span></span>
+<span><span class="co">#&gt;  1 fs      2.1.0   R/access.R R        file_ac…    25          7      2 TRUE    </span></span>
+<span><span class="co">#&gt;  2 fs      2.1.0   R/access.R R        file_ex…    37          4      1 TRUE    </span></span>
+<span><span class="co">#&gt;  3 fs      2.1.0   R/access.R R        dir_exi…    44          6      1 TRUE    </span></span>
+<span><span class="co">#&gt;  4 fs      2.1.0   R/access.R R        link_ex…    55          4      1 TRUE    </span></span>
+<span><span class="co">#&gt;  5 fs      2.1.0   R/copy.R   R        file_co…    47         17      3 TRUE    </span></span>
+<span><span class="co">#&gt;  6 fs      2.1.0   R/copy.R   R        dir_copy    74         42      3 TRUE    </span></span>
+<span><span class="co">#&gt;  7 fs      2.1.0   R/copy.R   R        link_co…   124         12      3 TRUE    </span></span>
+<span><span class="co">#&gt;  8 fs      2.1.0   R/create.R R        file_cr…    37          8      3 TRUE    </span></span>
+<span><span class="co">#&gt;  9 fs      2.1.0   R/create.R R        dir_cre…    50         37      5 TRUE    </span></span>
+<span><span class="co">#&gt; 10 fs      2.1.0   R/create.R R        link_cr…    98         16      3 TRUE    </span></span>
+<span><span class="co">#&gt; # ℹ 165 more rows</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="travel-back-in-time">Travel back in time<a class="anchor" aria-label="anchor" href="#travel-back-in-time"></a>
+</h3>
+<p><code><a href="reference/pkg_versions.html">pkg_versions()</a></code> lists every CRAN release of a package, so you can see how many there are before you download anything:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_versions.html">pkg_versions</a></span><span class="op">(</span><span class="st">"desc"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 10 × 4</span></span>
+<span><span class="co">#&gt;    package version date       current</span></span>
+<span><span class="co">#&gt;    &lt;chr&gt;   &lt;chr&gt;   &lt;date&gt;     &lt;lgl&gt;  </span></span>
+<span><span class="co">#&gt;  1 desc    1.0.0   2016-05-13 FALSE  </span></span>
+<span><span class="co">#&gt;  2 desc    1.0.1   2016-09-22 FALSE  </span></span>
+<span><span class="co">#&gt;  3 desc    1.1.0   2017-01-27 FALSE  </span></span>
+<span><span class="co">#&gt;  4 desc    1.1.1   2017-08-03 FALSE  </span></span>
+<span><span class="co">#&gt;  5 desc    1.2.0   2018-05-01 FALSE  </span></span>
+<span><span class="co">#&gt;  6 desc    1.3.0   2021-03-05 FALSE  </span></span>
+<span><span class="co">#&gt;  7 desc    1.4.0   2021-09-28 FALSE  </span></span>
+<span><span class="co">#&gt;  8 desc    1.4.1   2022-03-06 FALSE  </span></span>
+<span><span class="co">#&gt;  9 desc    1.4.2   2022-09-08 FALSE  </span></span>
+<span><span class="co">#&gt; 10 desc    1.4.3   2023-12-10 TRUE</span></span></code></pre></div>
+<p><code><a href="reference/pkg_history.html">pkg_history()</a></code> then inspects the package across its releases, five spread over its life by default:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pkg_history.html">pkg_history</a></span><span class="op">(</span><span class="st">"desc"</span><span class="op">)</span></span>
+<span><span class="va">history</span></span>
+<span><span class="co">#&gt; # pkginspectr: Package history of desc, 5 releases</span></span>
+<span><span class="co">#&gt; # A tibble:    5 × 21</span></span>
+<span><span class="co">#&gt;   package version date       n_files n_dirs n_r_files n_function_r_files</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;   &lt;date&gt;       &lt;int&gt;  &lt;int&gt;     &lt;int&gt;              &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 desc    1.0.0   2016-05-13      83      7        15                 14</span></span>
+<span><span class="co">#&gt; 2 desc    1.1.0   2017-01-27     119      8        19                 18</span></span>
+<span><span class="co">#&gt; 3 desc    1.3.0   2021-03-05     134      8        20                 19</span></span>
+<span><span class="co">#&gt; 4 desc    1.4.1   2022-03-06     141      9        21                 19</span></span>
+<span><span class="co">#&gt; 5 desc    1.4.3   2023-12-10     142      9        22                 20</span></span>
+<span><span class="co">#&gt; # ℹ 14 more variables: n_non_function_r_files &lt;int&gt;, n_test_files &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   n_vignettes &lt;int&gt;, n_docs &lt;int&gt;, n_data_files &lt;int&gt;, total_lines &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   code_lines &lt;int&gt;, comment_lines &lt;int&gt;, roxygen_lines &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   blank_lines &lt;int&gt;, r_lines &lt;int&gt;, test_lines &lt;int&gt;, other_lines &lt;int&gt;,</span></span>
+<span><span class="co">#&gt; #   function_lines &lt;int&gt;</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="plot-it">Plot it<a class="anchor" aria-label="anchor" href="#plot-it"></a>
+</h3>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws Unicode bar charts right in your console, no graphics device or extra packages needed. Here are code and test lines of desc across its releases, one chart per metric:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">history</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"package"</span>, <span class="st">"version"</span>, <span class="st">"code_lines"</span>, <span class="st">"test_lines"</span><span class="op">)</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"metric"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── pkginspectr: Lines of code ──────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; code_lines</span></span>
+<span><span class="co">#&gt; desc 1.0.0  ▏██████████████▕ 2,172</span></span>
+<span><span class="co">#&gt; desc 1.1.0  ▏███████████████████▕ 2,935</span></span>
+<span><span class="co">#&gt; desc 1.3.0  ▏███████████████████████▕ 3,628</span></span>
+<span><span class="co">#&gt; desc 1.4.1  ▏████████████████████████▕ 3,857</span></span>
+<span><span class="co">#&gt; desc 1.4.3  ▏█████████████████████████▕ 3,945</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; test_lines</span></span>
+<span><span class="co">#&gt; desc 1.0.0  ▏█████████████▕ 1,243</span></span>
+<span><span class="co">#&gt; desc 1.1.0  ▏█████████████████▕ 1,635</span></span>
+<span><span class="co">#&gt; desc 1.3.0  ▏███████████████████████▕ 2,214</span></span>
+<span><span class="co">#&gt; desc 1.4.1  ▏████████████████████████▕ 2,334</span></span>
+<span><span class="co">#&gt; desc 1.4.3  ▏█████████████████████████▕ 2,382</span></span></code></pre></div>
+<p>Or break one package down by line type:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/pkg_inspect.html">pkg_inspect</a></span><span class="op">(</span><span class="fu"><a href="reference/pkginspectr_example.html">pkginspectr_example</a></span><span class="op">(</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"package"</span>, <span class="st">"version"</span>, <span class="st">"code_lines"</span>, <span class="st">"comment_lines"</span>,</span>
+<span>  <span class="st">"roxygen_lines"</span>, <span class="st">"blank_lines"</span>, <span class="st">"total_lines"</span></span>
+<span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ── pkginspectr: Lines of code ──────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── examplepkg 1.2.3 ────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; Lines (share of total_lines)</span></span>
-<span><span class="co">#&gt; total_lines     32  100.0%  ▏████████████████████████████████████████▕</span></span>
-<span><span class="co">#&gt; code_lines      21   65.6%  ▏██████████████████████████▕</span></span>
-<span><span class="co">#&gt; comment_lines    2    6.2%  ▏██▕</span></span>
-<span><span class="co">#&gt; roxygen_lines    4   12.5%  ▏█████▕</span></span>
-<span><span class="co">#&gt; blank_lines      5   15.6%  ▏██████▕</span></span>
-<span><span class="co">#&gt; r_lines         25   78.1%  ▏███████████████████████████████▕</span></span>
-<span><span class="co">#&gt; test_lines       7   21.9%  ▏█████████▕</span></span>
-<span><span class="co">#&gt; other_lines      0    0.0%  ▏▕</span></span>
-<span><span class="co">#&gt; function_lines   7   21.9%  ▏█████████▕</span></span></code></pre></div>
-<p>You can customise the look to meet your needs: bars are just glyphs and ANSI colours, so you can tweak:</p>
-<ul>
-<li>colours (<code>text_col</code>, <code>bar_col</code>, <code>bg_col</code>),</li>
-<li>bar shape (<code>glyph</code>, <code>start</code>, <code>end</code>),</li>
-<li>scale/fit (<code>max_bars</code>), or</li>
-<li>add a custom title (<code>title</code>).</li>
-</ul>
+<span><span class="co">#&gt; code_lines     21   65.6%  ▏██████████████████████████▕</span></span>
+<span><span class="co">#&gt; comment_lines   2    6.2%  ▏██▕</span></span>
+<span><span class="co">#&gt; roxygen_lines   4   12.5%  ▏█████▕</span></span>
+<span><span class="co">#&gt; blank_lines     5   15.6%  ▏██████▕</span></span>
+<span><span class="co">#&gt; total_lines    32  100.0%  ▏████████████████████████████████████████▕</span></span></code></pre></div>
+<p>For publication-ready figures, <code>autoplot()</code> draws the same results with ggplot2; the vignettes below show how.</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="compare-multiple-packages">Compare multiple packages<a class="anchor" aria-label="anchor" href="#compare-multiple-packages"></a>
+<h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
-<p>Compare packages side by side — perfect for exploring codebases or teaching.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/pkg_structure.html">pkg_structure</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"ddauber/pkginspectr"</span>,</span>
-<span>  <span class="st">"ddauber/tidycomp"</span>,</span>
-<span>  <span class="st">"ddauber/r4np"</span></span>
-<span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="reference/pkg_plot.html">pkg_plot</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"metric"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── pkginspectr: Package structure ──────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_files</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏█████████████████▕ 48</span></span>
-<span><span class="co">#&gt; tidycomp     ▏█████████████████████▕ 61</span></span>
-<span><span class="co">#&gt; r4np         ▏█████████████████████████▕ 71</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_dirs</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏██████████████████████▕ 15</span></span>
-<span><span class="co">#&gt; tidycomp     ▏███████▕  5</span></span>
-<span><span class="co">#&gt; r4np         ▏█████████████████████████▕ 17</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_r_files</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏█████████████████████████▕ 11</span></span>
-<span><span class="co">#&gt; tidycomp     ▏█████████████████████████▕ 11</span></span>
-<span><span class="co">#&gt; r4np         ▏███████████▕  5</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_function_r_files</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏███████████████████████▕ 10</span></span>
-<span><span class="co">#&gt; tidycomp     ▏█████████████████████████▕ 11</span></span>
-<span><span class="co">#&gt; r4np         ▏█████████▕  4</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_non_function_r_files</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏█████████████████████████▕  1</span></span>
-<span><span class="co">#&gt; tidycomp     ▏▕  0</span></span>
-<span><span class="co">#&gt; r4np         ▏█████████████████████████▕  1</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_test_files</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏█████████████████▕ 10</span></span>
-<span><span class="co">#&gt; tidycomp     ▏█████████████████████████▕ 15</span></span>
-<span><span class="co">#&gt; r4np         ▏███████▕  4</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_vignettes</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏█████████████████████████▕  1</span></span>
-<span><span class="co">#&gt; tidycomp     ▏▕  0</span></span>
-<span><span class="co">#&gt; r4np         ▏▕  0</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_docs</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏███████▕  8</span></span>
-<span><span class="co">#&gt; tidycomp     ▏█████████████████████████▕ 29</span></span>
-<span><span class="co">#&gt; r4np         ▏██████████████████████▕ 25</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; num_data_files</span></span>
-<span><span class="co">#&gt; pkginspectr  ▏▕  0</span></span>
-<span><span class="co">#&gt; tidycomp     ▏▕  0</span></span>
-<span><span class="co">#&gt; r4np         ▏█████████████████████████▕ 21</span></span></code></pre></div>
-<p>Here <code>type = "metric"</code> switches from a per‑package breakdown to a metric‑centric view: one panel per metric, with bars scaled to the largest package.</p>
-<p>See <code><a href="articles/pkginspectr.html">vignette("pkginspectr")</a></code> for a full tour.</p>
-<p>This package is meant to be a small and fun package with some useful functionality. Enjoy exploring your own R packages (as much as others’ packages)!</p>
+<ul>
+<li>
+<a href="https://ddauber.github.io/pkginspectr/articles/pkginspectr.html">Get started</a>: a guided tour of every function and both kinds of plots.</li>
+<li>
+<a href="https://ddauber.github.io/pkginspectr/articles/history.html">Following packages across CRAN releases</a>: plan and run a history analysis of one package or many.</li>
+<li>
+<a href="https://ddauber.github.io/pkginspectr/articles/ratios.html">Comparing packages of different sizes</a>: turn raw counts into ratios, such as tests per line of code.</li>
+<li>
+<a href="https://ddauber.github.io/pkginspectr/reference/index.html">Function reference</a>.</li>
+</ul>
+<p>pkginspectr is a small, playful package. Have fun poking around your own packages, and everyone else’s!</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -235,7 +264,7 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Daniel Dauber <br><small class="roles"> Author, maintainer </small>   </li>
+<li>Daniel Dauber <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
 </ul>
 </div>
 

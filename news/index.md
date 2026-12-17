@@ -1,6 +1,138 @@
 # Changelog
 
-## pkginspectr (development version)
+## pkginspectr 0.4.0
+
+### Breaking changes
+
+- `pkg_summary()` is renamed
+  [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md),
+  the package’s main function. It now lists each package’s files once
+  and parses each R file once.
+
+- `pkg_structure()` and `pkg_lines()` are removed.
+  [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
+  returns all of their columns in one table; select the columns you
+  need, e.g. `dplyr::select(package, ends_with("_lines"))`.
+
+- File-count columns are renamed from `num_*` to `n_*` (`n_files`,
+  `n_dirs`, `n_r_files`, …), matching `n_args` in
+  [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md).
+
+- The persistent cache moves to
+  `tools::R_user_dir("pkginspectr", "cache")`. Packages cached in the
+  old location are downloaded again; delete that folder to reclaim the
+  space.
+
+- The deprecated aliases `inspect_package()`, `get_code_stats()`,
+  `plot_pkg()` and `clear_pkg_cache()` are removed. lifecycle is no
+  longer a dependency.
+
+### New features
+
+- New
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  method draws results with ggplot2 (in Suggests). It compares packages
+  one panel per metric (`type = "metric"`), shows shares of each
+  package’s totals (`type = "package"`), and plots
+  [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
+  results over release dates, one line per package (`type = "time"`).
+  Choose columns with `metrics`.
+
+- New
+  [`pkg_long()`](https://ddauber.github.io/pkginspectr/reference/pkg_long.md)
+  reshapes results to one row per package and metric, for ggplot2 and
+  other tools.
+
+- [`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)
+  accepts several packages, so you can count the releases a historical
+  analysis would download before running it. Packages not on CRAN are
+  left out with a warning.
+
+- [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
+  documents `n = Inf` for analysing every release, and says how many
+  releases it will analyse before it starts downloading.
+
+- Before downloading more than 50 packages or releases that are not
+  already cached,
+  [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md),
+  [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
+  and
+  [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
+  ask for confirmation in interactive sessions, with a rough time
+  estimate. Scripts and reports are never interrupted. Turn it off with
+  `ask = FALSE` or `options(pkginspectr.ask = FALSE)`; change the limit
+  with `options(pkginspectr.ask_threshold = )`.
+
+- In the console, runs over several packages or releases show a progress
+  bar with the time remaining and the package being worked on. Each
+  finished package is ticked off with its time, and a final line says
+  when the run is done (e.g. “✔ Inspected 5 releases of desc \[2.9s\]”).
+  Single packages show a spinner for each step that turns into a tick
+  when it finishes.
+
+- New
+  [`vignette("history")`](https://ddauber.github.io/pkginspectr/articles/history.md)
+  shows how to plan and run an analysis of packages across their CRAN
+  releases.
+
+- Results from
+  [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
+  stacked for several packages print as “Package history of 2 packages,
+  6 releases”.
+
+- Private GitHub repositories can be inspected: when `GITHUB_PAT` or
+  `GITHUB_TOKEN` is set, downloads go through the GitHub API with that
+  token. A failed download without a token suggests setting one.
+
+### Bug fixes
+
+- Summaries made with dplyr, such as
+  [`count()`](https://dplyr.tidyverse.org/reference/count.html) on
+  [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
+  results, print as plain tibbles instead of keeping a header that no
+  longer fits (e.g. “Functions, 9 functions in 3 packages” for a table
+  of counts).
+
+- [`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)
+  and
+  [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
+  explain that version history is CRAN-only when given a GitHub repo,
+  and suggest comparing tags with
+  [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md),
+  instead of reporting an invalid CRAN package name.
+
+- [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
+  no longer fails on files with a top-level call such as
+  `methods::setClass("A", representation(...))`,
+  `testthat::test_that("x", {...})` or `obj$method(a, b)`.
+
+- [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
+  reads `NAMESPACE` without evaluating it. It previously used
+  [`parseNamespaceFile()`](https://rdrr.io/r/base/ns-internal.html),
+  which runs the conditions of `if ()` directives, so inspecting a
+  downloaded package could execute code from it. Exports in both
+  branches of an `if ()` now count as exported.
+
+- [`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
+  recognises file-count columns by name, so derived columns such as
+  `n_functions` are no longer drawn as shares of `n_files`.
+
+### Dependencies
+
+- pkginspectr no longer imports dplyr, purrr, desc, rappdirs or
+  lifecycle; it uses tibble and vctrs (already required by pillar)
+  instead. dplyr is now only suggested, for the vignette.
+
+### Other
+
+- New
+  [`vignette("ratios")`](https://ddauber.github.io/pkginspectr/articles/ratios.md)
+  shows how to turn raw counts into ratios, such as tests per line of
+  code, to compare packages of different sizes.
+
+- The README tours the main functions with pkginspectr alone, opens with
+  use cases and links to the three vignettes, which show how to use the
+  results with dplyr, purrr and ggplot2.
 
 - pkginspectr now has a hex logo, shown in the README and on the pkgdown
   site.
@@ -21,10 +153,9 @@
   [`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)
   lists every CRAN release of a package with its date, and
   [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
-  runs
-  [`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-  on several releases (spread evenly across the history by default, or
-  the versions you name) to show how a package grew over time.
+  runs `pkg_summary()` on several releases (spread evenly across the
+  history by default, or the versions you name) to show how a package
+  grew over time.
 
 - When several packages are analysed, one that fails (a typo, a failed
   download, an unreadable folder) no longer aborts the rest. It is
@@ -55,33 +186,24 @@
 - All exported functions now share the `pkg_` prefix and are named after
   what they return. The old names still work but are deprecated:
 
-  - [`inspect_package()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-    →
-    [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md)
-  - [`get_code_stats()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-    →
-    [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-  - [`plot_pkg()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-    →
+  - `inspect_package()` → `pkg_structure()`
+  - `get_code_stats()` → `pkg_lines()`
+  - `plot_pkg()` →
     [`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
-  - [`clear_pkg_cache()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-    →
+  - `clear_pkg_cache()` →
     [`pkg_cache_clear()`](https://ddauber.github.io/pkginspectr/reference/pkg_cache_clear.md)
 
 ### Changes to results
 
-- [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-  returns non-overlapping columns. `code_lines`, `comment_lines`,
-  `roxygen_lines` and `blank_lines` add up to `total_lines`, and so do
-  `r_lines`, `test_lines` and `other_lines`. `function_lines` now counts
-  only code lines inside functions. The deprecated
-  [`get_code_stats()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-  keeps its original columns.
+- `pkg_lines()` returns non-overlapping columns. `code_lines`,
+  `comment_lines`, `roxygen_lines` and `blank_lines` add up to
+  `total_lines`, and so do `r_lines`, `test_lines` and `other_lines`.
+  `function_lines` now counts only code lines inside functions. The
+  deprecated `get_code_stats()` keeps its original columns.
 
-- [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md):
-  `num_r_files`, `num_function_r_files` and `num_non_function_r_files`
-  now count only scripts in `R/` (previously test and `data-raw/`
-  scripts were included).
+- `pkg_structure()`: `num_r_files`, `num_function_r_files` and
+  `num_non_function_r_files` now count only scripts in `R/` (previously
+  test and `data-raw/` scripts were included).
 
 - Lines are now classified with R’s parser
   ([`utils::getParseData()`](https://rdrr.io/r/utils/getParseData.html))
@@ -118,12 +240,8 @@
   SHAs and version tags) across R sessions; GitHub branches are always
   fetched fresh.
 
-- [`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-  returns
-  [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md)
-  and
-  [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-  in one table, resolving and downloading each package only once.
+- `pkg_summary()` returns `pkg_structure()` and `pkg_lines()` in one
+  table, resolving and downloading each package only once.
 
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) works on any
   pkginspectr result.
@@ -137,11 +255,8 @@
   and shows `num_dirs` without a misleading percentage. Default titles
   describe the data.
 
-- [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md),
-  [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-  and
-  [`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-  gain `quiet = TRUE` to suppress progress messages.
+- `pkg_structure()`, `pkg_lines()` and `pkg_summary()` gain
+  `quiet = TRUE` to suppress progress messages.
 
 - New
   [`pkginspectr_example()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr_example.md)
@@ -186,9 +301,8 @@
 
 ## pkginspectr 0.1.0
 
-- Added
-  [`inspect_package()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-  which returns key statistics about an R package. In particular:
+- Added `inspect_package()` which returns key statistics about an R
+  package. In particular:
 
   - `package`: package name  
   - `version`: version number
@@ -203,9 +317,8 @@
   - `num_docs`: number of documentation files in the package
   - `num_data_files`: number of data files in the package
 
-- Added
-  [`get_code_stats()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-  which returns code statistics for an R package. In particular:
+- Added `get_code_stats()` which returns code statistics for an R
+  package. In particular:
 
   - `package`: package name
   - `version`: version number
@@ -216,15 +329,10 @@
   - `function_lines`: total number of lines within functions
   - `test_lines`: total number of lines within test files
 
-- Added
-  [`plot_pkg()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-  which plots output from
-  [`inspect_package()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-  or
-  [`get_code_stats()`](https://ddauber.github.io/pkginspectr/reference/pkginspectr-deprecated.md)
-  in the console. Users can modify colours and shapes of the plot to
-  make it uniquely theirs. It offers two modes `type = "package"` and
-  `type = "metric"`:
+- Added `plot_pkg()` which plots output from `inspect_package()` or
+  `get_code_stats()` in the console. Users can modify colours and shapes
+  of the plot to make it uniquely theirs. It offers two modes
+  `type = "package"` and `type = "metric"`:
 
   - `type = "package"` plots package statistics for multiple packages
     grouped by package name.

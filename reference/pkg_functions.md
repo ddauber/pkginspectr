@@ -12,7 +12,8 @@ pkg_functions(
   path = ".",
   include_ignored = FALSE,
   quiet = FALSE,
-  cache = c("session", "persistent", "none")
+  cache = c("session", "persistent", "none"),
+  ask = getOption("pkginspectr.ask", TRUE)
 )
 ```
 
@@ -28,7 +29,9 @@ pkg_functions(
   - A GitHub repository, such as `"r-lib/cli"` or a `github.com` URL.
     Add `@ref` for a branch, tag or commit (`"r-lib/cli@v3.6.0"`). For a
     package in a subfolder, use the `github::` prefix:
-    `"github::owner/repo/subdir"`.
+    `"github::owner/repo/subdir"`. For private repositories, set the
+    `GITHUB_PAT` (or `GITHUB_TOKEN`) environment variable to a GitHub
+    token.
 
   - A CRAN package, such as `"desc"`. Add `@version` for an older
     release (`"cran::desc@1.4.0"`). Archived packages are supported.
@@ -72,6 +75,15 @@ pkg_functions(
   [`pkg_cache_clear()`](https://ddauber.github.io/pkginspectr/reference/pkg_cache_clear.md)
   to empty a cache.
 
+- ask:
+
+  If `TRUE` (the default), ask for confirmation in interactive sessions
+  before downloading more than 50 packages that are not already cached.
+  Never asks in scripts or reports. Set
+  `options(pkginspectr.ask = FALSE)` to turn the question off
+  everywhere, or `options(pkginspectr.ask_threshold = )` to change the
+  limit.
+
 ## Value
 
 A tibble of class `pkginspectr_functions` with one row per function and
@@ -89,7 +101,7 @@ columns:
 
 - `code_lines`: code lines in the definition, excluding comments and
   blank lines (as in
-  [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)).
+  [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)).
 
 - `n_args`: number of arguments, counting `...` as one.
 
@@ -110,20 +122,22 @@ with `setMethod()` are not listed. Files that fail to parse are skipped
 with a warning.
 
 The same files are analysed as in
-[`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md):
+[`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md):
 R source files in `R/`, `tests/` and `data-raw/` that `R CMD build`
 would ship.
 
 ## See also
 
-[`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-for package-level line counts.
+[`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
+for package-level counts.
 
 ## Examples
 
 ``` r
 fns <- pkg_functions(pkginspectr_example())
-#> Listing functions in examplepkg...
+#> ℹ Listing functions in examplepkg 1.2.3
+#> ✔ Listed functions in examplepkg 1.2.3 [35ms]
+#> 
 fns
 #> # pkginspectr: Functions, 3 functions in 1 package
 #> # A tibble:    3 × 9
@@ -135,9 +149,7 @@ fns
 
 # The largest functions
 fns[order(fns$code_lines, decreasing = TRUE), c("name", "code_lines")]
-#> Warning: Unknown or uninitialised column: `package`.
-#> # pkginspectr: Functions, 3 functions in 0 packages
-#> # A tibble:    3 × 2
+#> # A tibble: 3 × 2
 #>   name    code_lines
 #>   <chr>        <int>
 #> 1 add_one          3
@@ -152,7 +164,7 @@ table(fns$exported)
 
 if (FALSE) { # interactive()
 # The ten longest functions in cli
-pkg_functions("r-lib/cli", quiet = TRUE) |>
-  dplyr::slice_max(code_lines, n = 10)
+fns <- pkg_functions("r-lib/cli", quiet = TRUE)
+head(fns[order(fns$code_lines, decreasing = TRUE), ], 10)
 }
 ```

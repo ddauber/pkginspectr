@@ -20,7 +20,7 @@ pkg_cache_clear(type = c("session", "persistent"))
     [`tempdir()`](https://rdrr.io/r/base/tempfile.html) (default)
 
   - `"persistent"`: long-term cache stored in a platform-specific user
-    cache directory via `rappdirs::user_cache_dir("pkginspectr")`
+    cache directory, `tools::R_user_dir("pkginspectr", which = "cache")`
 
 ## Value
 
@@ -38,7 +38,7 @@ stored across sessions in a user-specific cache directory).
 ``` r
 # Clear the cache of the current R session
 pkg_cache_clear("session")
-#> ℹ No cache found at /tmp/RtmppiR1IV/pkginspectr
+#> ℹ No cache found at /tmp/RtmpZ6vZ2H/pkginspectr
 
 if (FALSE) { # interactive()
 # Clear packages cached across R sessions

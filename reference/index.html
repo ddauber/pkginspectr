@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pkginspectr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,11 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/pkginspectr.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/history.html">Following packages across CRAN releases</a></li>
+    <li><a class="dropdown-item" href="../articles/ratios.html">Comparing packages of different sizes</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -43,24 +48,10 @@
 
       <dl><dt>
 
-          <code><a href="pkg_summary.html">pkg_summary()</a></code>
+          <code><a href="pkg_inspect.html">pkg_inspect()</a></code>
 
         </dt>
-        <dd>Summarise package structure and lines of code</dd>
-
-        <dt>
-
-          <code><a href="pkg_structure.html">pkg_structure()</a></code>
-
-        </dt>
-        <dd>Count files and folders in packages</dd>
-
-        <dt>
-
-          <code><a href="pkg_lines.html">pkg_lines()</a></code>
-
-        </dt>
-        <dd>Count lines of R code in packages</dd>
+        <dd>Inspect the files and lines of code of packages</dd>
 
         <dt>
 
@@ -90,7 +81,7 @@
           <code><a href="pkg_versions.html">pkg_versions()</a></code>
 
         </dt>
-        <dd>List the CRAN releases of a package</dd>
+        <dd>List the CRAN releases of packages</dd>
       </dl></div><div class="section level2">
       <h2 id="visualise">Visualise<a class="anchor" aria-label="anchor" href="#visualise"></a></h2>
 
@@ -107,6 +98,20 @@
 
         </dt>
         <dd>Plot package statistics in the console</dd>
+
+        <dt>
+
+          <code><a href="autoplot.pkginspectr_tbl.html">autoplot(<i>&lt;pkginspectr_tbl&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Plot package statistics with ggplot2</dd>
+
+        <dt>
+
+          <code><a href="pkg_long.html">pkg_long()</a></code>
+
+        </dt>
+        <dd>Reshape package statistics to long format</dd>
       </dl></div><div class="section level2">
       <h2 id="helpers">Helpers<a class="anchor" aria-label="anchor" href="#helpers"></a></h2>
 

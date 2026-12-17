@@ -4,12 +4,8 @@
 
 Count files and lines of code in local, GitHub or CRAN packages.
 
-- [`pkg_summary()`](https://ddauber.github.io/pkginspectr/reference/pkg_summary.md)
-  : Summarise package structure and lines of code
-- [`pkg_structure()`](https://ddauber.github.io/pkginspectr/reference/pkg_structure.md)
-  : Count files and folders in packages
-- [`pkg_lines()`](https://ddauber.github.io/pkginspectr/reference/pkg_lines.md)
-  : Count lines of R code in packages
+- [`pkg_inspect()`](https://ddauber.github.io/pkginspectr/reference/pkg_inspect.md)
+  : Inspect the files and lines of code of packages
 - [`pkg_functions()`](https://ddauber.github.io/pkginspectr/reference/pkg_functions.md)
   : List the functions defined in packages
 
@@ -20,13 +16,17 @@ Follow a CRAN package across its releases.
 - [`pkg_history()`](https://ddauber.github.io/pkginspectr/reference/pkg_history.md)
   : Follow a package across its CRAN releases
 - [`pkg_versions()`](https://ddauber.github.io/pkginspectr/reference/pkg_versions.md)
-  : List the CRAN releases of a package
+  : List the CRAN releases of packages
 
 ## Visualise
 
 - [`pkg_plot()`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
   [`plot(`*`<pkginspectr_tbl>`*`)`](https://ddauber.github.io/pkginspectr/reference/pkg_plot.md)
   : Plot package statistics in the console
+- [`autoplot(`*`<pkginspectr_tbl>`*`)`](https://ddauber.github.io/pkginspectr/reference/autoplot.pkginspectr_tbl.md)
+  : Plot package statistics with ggplot2
+- [`pkg_long()`](https://ddauber.github.io/pkginspectr/reference/pkg_long.md)
+  : Reshape package statistics to long format
 
 ## Helpers
 

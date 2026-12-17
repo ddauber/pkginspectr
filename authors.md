@@ -2,21 +2,21 @@
 
 ## Authors
 
-- **Daniel Dauber**. Author, maintainer.
+- **Daniel Dauber**. Author, maintainer, copyright holder.
 
 ## Citation
 
 Source:
 [`DESCRIPTION`](https://github.com/ddauber/pkginspectr/blob/main/DESCRIPTION)
 
-Dauber D (2026). *pkginspectr: Tidy Tools for Inspecting and Comparing R
-Package Structure*. R package version 0.3.0.9000,
+Dauber D (2026). *pkginspectr: Inspect and Compare the Structure of R
+Packages*. R package version 0.4.0,
 <https://ddauber.github.io/pkginspectr/>.
 
     @Manual{,
-      title = {pkginspectr: Tidy Tools for Inspecting and Comparing R Package Structure},
+      title = {pkginspectr: Inspect and Compare the Structure of R Packages},
       author = {Daniel Dauber},
       year = {2026},
-      note = {R package version 0.3.0.9000},
+      note = {R package version 0.4.0},
       url = {https://ddauber.github.io/pkginspectr/},
     }
