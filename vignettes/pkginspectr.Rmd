@@ -10,7 +10,11 @@ vignette: >
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  # dplyr and ggplot2 are suggested, not required: run the code only when
+  # both are installed.
+  eval = requireNamespace("dplyr", quietly = TRUE) &&
+    requireNamespace("ggplot2", quietly = TRUE)
 )
 ```
 
