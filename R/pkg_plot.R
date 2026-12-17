@@ -24,9 +24,10 @@
 #'   default) leaves the terminal background unchanged.
 #' @param glyph Character used to fill the bars. Must be a single-width
 #'   character; wide characters such as emoji are replaced by a heavy
-#'   horizontal line.
+#'   horizontal line. `NULL` (the default) uses a full block (U+2588).
 #' @param start,end Characters drawn at the start and end of each bar. Use
-#'   `""` for no caps.
+#'   `""` for no caps. `NULL` (the default) uses thin vertical lines at the
+#'   left (U+258F) and right (U+2595) edges.
 #' @param max_bars Maximum bar width in characters. Defaults to 40 for
 #'   `type = "package"` and 25 for `type = "metric"`. Bars shrink to fit
 #'   narrow consoles.
@@ -61,9 +62,9 @@ pkg_plot <- function(
   text_col = "#4670D4",
   bar_col = "#4670D4",
   bg_col = NULL,
-  glyph = "\u2588",
-  start = "\u258F",
-  end = "\u2595",
+  glyph = NULL,
+  start = NULL,
+  end = NULL,
   max_bars = NULL,
   title = NULL
 ) {
@@ -71,7 +72,13 @@ pkg_plot <- function(
   check_plot_data(x)
 
   style <- plot_style(text_col, bar_col, bg_col)
-  bar <- list(glyph = check_glyph(glyph), start = start, end = end)
+  # The defaults are set here rather than in the signature, so the usage
+  # section of the help page stays ASCII and the PDF manual can be built.
+  bar <- list(
+    glyph = check_glyph(glyph %||% "\u2588"),
+    start = start %||% "\u258F",
+    end = end %||% "\u2595"
+  )
   max_bars <- max_bars %||% if (type == "package") 40L else 25L
   blocks <- plot_blocks(x)
 

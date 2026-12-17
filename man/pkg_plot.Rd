@@ -11,9 +11,9 @@ pkg_plot(
   text_col = "#4670D4",
   bar_col = "#4670D4",
   bg_col = NULL,
-  glyph = "█",
-  start = "▏",
-  end = "▕",
+  glyph = NULL,
+  start = NULL,
+  end = NULL,
   max_bars = NULL,
   title = NULL
 )
@@ -35,10 +35,11 @@ default) leaves the terminal background unchanged.}
 
 \item{glyph}{Character used to fill the bars. Must be a single-width
 character; wide characters such as emoji are replaced by a heavy
-horizontal line.}
+horizontal line. \code{NULL} (the default) uses a full block (U+2588).}
 
 \item{start, end}{Characters drawn at the start and end of each bar. Use
-\code{""} for no caps.}
+\code{""} for no caps. \code{NULL} (the default) uses thin vertical lines at the
+left (U+258F) and right (U+2595) edges.}
 
 \item{max_bars}{Maximum bar width in characters. Defaults to 40 for
 \code{type = "package"} and 25 for \code{type = "metric"}. Bars shrink to fit
