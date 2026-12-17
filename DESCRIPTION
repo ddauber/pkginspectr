@@ -1,6 +1,6 @@
 Package: pkginspectr
 Title: Inspect and Compare the Structure of R Packages
-Version: 0.4.0
+Version: 0.4.0.9000
 Authors@R:
     person("Daniel", "Dauber", , "daniel.dauber.io@gmail.com", role = c("aut", "cre", "cph"))
 Description: Inspect the structure and source code of R packages from local
