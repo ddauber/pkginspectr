@@ -64,16 +64,20 @@ local_fake_network <- function(
     repos = c(CRAN = "https://cloud.r-project.org"),
     .local_envir = env
   )
+  # Use the public archive URLs unless a test sets a token itself.
+  withr::local_envvar(GITHUB_PAT = NA, GITHUB_TOKEN = NA, .local_envir = env)
   log <- new.env()
   log$urls <- character()
+  log$headers <- list()
   db <- matrix(
     cran_db,
     ncol = 1,
     dimnames = list(names(cran_db), "Version")
   )
   testthat::local_mocked_bindings(
-    download_file = function(url, dest, label) {
+    download_file = function(url, dest, label, headers = NULL) {
       log$urls <- c(log$urls, url)
+      log$headers <- c(log$headers, list(headers))
       fs::file_copy(tarball, dest)
       invisible(dest)
     },
@@ -87,4 +91,18 @@ local_fake_network <- function(
     .env = env
   )
   log
+}
+
+# The example package's pkg_inspect() result, optionally reduced to its file-count
+# (`n_*`) or line-count (`*_lines`) columns.
+example_result <- function(cols = c("all", "files", "lines")) {
+  cols <- match.arg(cols)
+  x <- pkg_inspect(fixture_path(), quiet = TRUE)
+  keep <- switch(
+    cols,
+    all = names(x),
+    files = file_count_cols,
+    lines = grep("_lines$", names(x), value = TRUE)
+  )
+  x[unique(c("package", "version", keep))]
 }

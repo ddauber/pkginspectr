@@ -145,3 +145,20 @@ is_build_excluded <- function(rel, is_dir, patterns) {
 is_r_file <- function(rel) {
   grepl("\\.[Rr]$", rel)
 }
+
+#' R source files whose lines are analysed: those in `R/`, `tests/` and
+#' `data-raw/`
+#' @noRd
+r_source_files <- function(rel) {
+  rel[is_r_file(rel) & grepl("^(R|tests|data-raw)/", rel)]
+}
+
+#' Where a file lives: `"R"`, `"tests"` or `"other"`
+#' @noRd
+file_location <- function(rel) {
+  ifelse(
+    startsWith(rel, "R/"),
+    "R",
+    ifelse(startsWith(rel, "tests/"), "tests", "other")
+  )
+}

@@ -11,7 +11,7 @@ pkg_cache_clear(type = c("session", "persistent"))
 \itemize{
 \item \code{"session"}: temporary cache stored in \code{tempdir()} (default)
 \item \code{"persistent"}: long-term cache stored in a platform-specific user
-cache directory via \code{rappdirs::user_cache_dir("pkginspectr")}
+cache directory, \code{tools::R_user_dir("pkginspectr", which = "cache")}
 }}
 }
 \value{

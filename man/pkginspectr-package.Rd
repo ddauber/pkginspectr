@@ -4,9 +4,11 @@
 \name{pkginspectr-package}
 \alias{pkginspectr}
 \alias{pkginspectr-package}
-\title{pkginspectr: Tidy Tools for Inspecting and Comparing R Package Structure}
+\title{pkginspectr: Inspect and Compare the Structure of R Packages}
 \description{
-Inspect the structure and source code of R packages from local folders, 'GitHub' repositories or 'CRAN'. Summarise file counts, folder structure and lines of code (blank, comment, 'roxygen', function and test lines) as tidy tibbles. Lines are classified with R's own parser, and files excluded by '.Rbuildignore' are skipped, so local folders and released packages can be compared on equal terms. Compare several packages side by side and visualise the results as Unicode bar charts in the console.
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
+Inspect the structure and source code of R packages from local folders, 'GitHub' repositories or the Comprehensive R Archive Network ('CRAN'). Summarise file counts, folder structure and lines of code (blank, comment, 'roxygen', function and test lines) as tidy tibbles. Lines are classified with R's own parser, and files excluded by '.Rbuildignore' are skipped, so local folders and released packages can be compared on equal terms. Compare several packages side by side and visualise the results as Unicode bar charts in the console or with 'ggplot2'.
 }
 \seealso{
 Useful links:
@@ -18,11 +20,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Daniel Dauber \email{daniel.dauber.io@gmail.com}
+\strong{Maintainer}: Daniel Dauber \email{daniel.dauber.io@gmail.com} [copyright holder]
 
 Authors:
 \itemize{
-  \item Daniel Dauber \email{daniel.dauber.io@gmail.com}
+  \item Daniel Dauber \email{daniel.dauber.io@gmail.com} [copyright holder]
 }
 
 }

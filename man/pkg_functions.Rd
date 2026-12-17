@@ -8,7 +8,8 @@ pkg_functions(
   path = ".",
   include_ignored = FALSE,
   quiet = FALSE,
-  cache = c("session", "persistent", "none")
+  cache = c("session", "persistent", "none"),
+  ask = getOption("pkginspectr.ask", TRUE)
 )
 }
 \arguments{
@@ -19,7 +20,9 @@ pkg_functions(
 \item A GitHub repository, such as \code{"r-lib/cli"} or a \code{github.com} URL.
 Add \verb{@ref} for a branch, tag or commit (\code{"r-lib/cli@v3.6.0"}). For a
 package in a subfolder, use the \verb{github::} prefix:
-\code{"github::owner/repo/subdir"}.
+\code{"github::owner/repo/subdir"}. For private repositories, set the
+\code{GITHUB_PAT} (or \code{GITHUB_TOKEN}) environment variable to a GitHub
+token.
 \item A CRAN package, such as \code{"desc"}. Add \verb{@version} for an older release
 (\code{"cran::desc@1.4.0"}). Archived packages are supported.
 }
@@ -52,6 +55,12 @@ use the session cache instead.
 }
 
 Use \code{\link[=pkg_cache_clear]{pkg_cache_clear()}} to empty a cache.}
+
+\item{ask}{If \code{TRUE} (the default), ask for confirmation in interactive
+sessions before downloading more than 50 packages that are not already
+cached. Never asks in scripts or reports. Set
+\code{options(pkginspectr.ask = FALSE)} to turn the question off everywhere,
+or \code{options(pkginspectr.ask_threshold = )} to change the limit.}
 }
 \value{
 A tibble of class \code{pkginspectr_functions} with one row per
@@ -63,7 +72,7 @@ function and columns:
 \item \code{name}: the function's name.
 \item \code{line}: the line where the definition starts.
 \item \code{code_lines}: code lines in the definition, excluding comments and
-blank lines (as in \code{\link[=pkg_lines]{pkg_lines()}}).
+blank lines (as in \code{\link[=pkg_inspect]{pkg_inspect()}}).
 \item \code{n_args}: number of arguments, counting \code{...} as one.
 \item \code{exported}: whether the package's \code{NAMESPACE} exports the function,
 via \code{export()} or \code{exportPattern()}. \code{NA} for functions outside \verb{R/}
@@ -87,7 +96,7 @@ Functions defined inside other functions, inside lists or R6 classes, or
 with \code{setMethod()} are not listed. Files that fail to parse are skipped
 with a warning.
 
-The same files are analysed as in \code{\link[=pkg_lines]{pkg_lines()}}: R source files in \verb{R/},
+The same files are analysed as in \code{\link[=pkg_inspect]{pkg_inspect()}}: R source files in \verb{R/},
 \verb{tests/} and \verb{data-raw/} that \verb{R CMD build} would ship.
 }
 \examples{
@@ -102,10 +111,10 @@ table(fns$exported)
 
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # The ten longest functions in cli
-pkg_functions("r-lib/cli", quiet = TRUE) |>
-  dplyr::slice_max(code_lines, n = 10)
+fns <- pkg_functions("r-lib/cli", quiet = TRUE)
+head(fns[order(fns$code_lines, decreasing = TRUE), ], 10)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=pkg_lines]{pkg_lines()}} for package-level line counts.
+\code{\link[=pkg_inspect]{pkg_inspect()}} for package-level counts.
 }

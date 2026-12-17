@@ -1,7 +1,7 @@
 test_that("one failing package in a batch becomes an NA row, with a warning", {
   good <- fixture_path()
   expect_warning(
-    result <- pkg_summary(c(good, "./missing", good), quiet = TRUE),
+    result <- pkg_inspect(c(good, "./missing", good), quiet = TRUE),
     "1 package could not be analysed"
   )
 
@@ -17,7 +17,7 @@ test_that("one failing package in a batch becomes an NA row, with a warning", {
 
 test_that("the warning lists every failure with its reason", {
   warnings <- capture_warnings(
-    pkg_lines(c(fixture_path(), "./a", "./b"), quiet = TRUE)
+    pkg_inspect(c(fixture_path(), "./a", "./b"), quiet = TRUE)
   )
   expect_length(warnings, 1)
   expect_match(warnings, "2 packages could not be analysed")
@@ -27,24 +27,24 @@ test_that("the warning lists every failure with its reason", {
 
 test_that("failed downloads in a batch become NA rows", {
   local_test_cache()
-  local_mocked_bindings(download_file = function(url, dest, label) {
+  local_mocked_bindings(download_file = function(url, dest, label, headers = NULL) {
     cli::cli_abort("Could not download {label}.")
   })
   expect_warning(
-    result <- pkg_structure(c(fixture_path(), "owner/repo"), quiet = TRUE),
+    result <- pkg_inspect(c(fixture_path(), "owner/repo"), quiet = TRUE),
     "owner/repo.*Could not download"
   )
   expect_equal(result$package, c("examplepkg", "owner/repo"))
-  expect_true(is.na(result$num_files[2]))
+  expect_true(is.na(result$n_files[2]))
 })
 
 test_that("a single failing package is still an error", {
-  expect_error(pkg_lines("./missing", quiet = TRUE), "no such local folder")
+  expect_error(pkg_inspect("./missing", quiet = TRUE), "no such local folder")
 })
 
 test_that("all packages failing is an error listing each reason", {
   expect_error(
-    pkg_structure(c("./a", "./b"), quiet = TRUE),
+    pkg_inspect(c("./a", "./b"), quiet = TRUE),
     "None of the packages could be analysed"
   )
 })
@@ -60,9 +60,9 @@ test_that("pkg_functions leaves failed packages out", {
 
 test_that("quiet = TRUE silences progress but not failure warnings", {
   expect_no_message(
-    suppressWarnings(pkg_lines(c(fixture_path(), "./missing"), quiet = TRUE))
+    suppressWarnings(pkg_inspect(c(fixture_path(), "./missing"), quiet = TRUE))
   )
-  expect_warning(pkg_lines(c(fixture_path(), "./missing"), quiet = TRUE))
+  expect_warning(pkg_inspect(c(fixture_path(), "./missing"), quiet = TRUE))
 })
 
 test_that("pkg_history keeps failed releases as labelled NA rows", {
@@ -74,7 +74,7 @@ test_that("pkg_history keeps failed releases as labelled NA rows", {
     archive = c("desc_1.2.0.tar.gz" = "2018-05-01")
   )
   # make the archived release fail to download
-  local_mocked_bindings(download_file = function(url, dest, label) {
+  local_mocked_bindings(download_file = function(url, dest, label, headers = NULL) {
     if (grepl("Archive", url)) cli::cli_abort("Could not download {label}.")
     fs::file_copy(tarball, dest)
   })
@@ -91,7 +91,7 @@ test_that("pkg_history keeps failed releases as labelled NA rows", {
 })
 
 test_that("plots show NA rows without bars", {
-  result <- suppressWarnings(pkg_lines(c(fixture_path(), "./missing"), quiet = TRUE))
+  result <- suppressWarnings(pkg_inspect(c(fixture_path(), "./missing"), quiet = TRUE))
   out <- cli::ansi_strip(capture_output(
     pkg_plot(result, type = "metric", text_col = NULL, bar_col = NULL, start = "[", end = "]")
   ))

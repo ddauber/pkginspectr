@@ -45,11 +45,46 @@ test_that("pkg_versions handles archived packages and unknown packages", {
   expect_error(pkg_versions("nopkg"), "not found on CRAN")
 })
 
+test_that("pkg_versions lists several packages, leaving out unknown ones", {
+  local_test_cache()
+  local_fake_network(
+    local_tarball(),
+    cran_db = c(desc = "1.4.3", fs = "1.6.0"),
+    archive = c("desc_1.2.0.tar.gz" = "2018-05-01")
+  )
+  releases <- pkg_versions(c("desc", "cran::fs"))
+  expect_equal(releases$package, c("desc", "desc", "fs"))
+  expect_equal(releases$version, c("1.2.0", "1.4.3", "1.6.0"))
+
+  expect_warning(
+    releases <- pkg_versions(c("desc", "nopkg")),
+    "1 package could not be listed and is left out"
+  )
+  expect_equal(unique(releases$package), "desc")
+
+  expect_error(pkg_versions(c("nopkg", "otherpkg")), "None of the packages")
+})
+
 test_that("pkg_versions validates its input", {
-  expect_error(pkg_versions(c("a", "b")), "single CRAN package name")
-  expect_error(pkg_versions(NA_character_), "single CRAN package name")
+  expect_error(pkg_versions(character()), "character vector of CRAN package names")
+  expect_error(pkg_versions(NA_character_), "character vector of CRAN package names")
+  expect_error(pkg_versions(c("desc", "desc@1.4.0")), "without a version")
   expect_error(pkg_versions("desc@1.4.0"), "without a version")
   expect_error(pkg_versions("not a name"), "Invalid CRAN package name")
+})
+
+test_that("GitHub repos get a clear CRAN-only error with a pkg_inspect() hint", {
+  for (spec in c("r-lib/desc", "github::r-lib/desc", "r-lib/desc@v1.4.0",
+                 "https://github.com/r-lib/desc")) {
+    err <- expect_error(pkg_versions(spec), class = "pkginspectr_not_cran")
+    expect_match(conditionMessage(err), "only available for CRAN packages")
+    expect_match(conditionMessage(err), "r-lib/desc@v1.0.0", fixed = TRUE)
+  }
+  expect_error(pkg_history("r-lib/desc"), class = "pkginspectr_not_cran")
+  expect_error(pkg_versions(c("desc", "r-lib/fs")), class = "pkginspectr_not_cran")
+
+  err <- expect_error(pkg_versions("r-lib/desc"))
+  expect_equal(err$call, quote(pkg_versions("r-lib/desc")))
 })
 
 test_that("archive pages without dates give NA dates, not an error", {
@@ -77,12 +112,23 @@ test_that("pkg_history analyses releases spread across the history", {
     "https://cloud.r-project.org/src/contrib/Archive/desc/desc_1.2.0.tar.gz",
     "https://cloud.r-project.org/src/contrib/Archive/desc/desc_1.10.0.tar.gz"
   ))
-  expect_true(all(c("num_files", "total_lines") %in% names(history)))
+  expect_true(all(c("n_files", "total_lines") %in% names(history)))
 })
 
-test_that("pkg_history uses all releases when n is large", {
+test_that("pkg_history uses all releases when n is large or Inf", {
   local_fake_desc()
   expect_equal(nrow(pkg_history("desc", n = 50, quiet = TRUE)), 4)
+  expect_equal(nrow(pkg_history("desc", n = Inf, quiet = TRUE)), 4)
+})
+
+test_that("pkg_history says how many releases it will analyse", {
+  local_fake_desc()
+  messages <- cli::ansi_strip(capture_messages(pkg_history("desc", n = 2)))
+  expect_match(messages[1], "Analysing 2 of 4 releases of desc")
+  # The fake download serves the example package, so ticks name it.
+  expect_length(grep("Inspected \\S+ [0-9.]+ \\[", messages), 2)
+  expect_match(messages[length(messages)], "Inspected 2 releases of desc \\[")
+  expect_no_message(pkg_history("desc", n = 2, quiet = TRUE))
 })
 
 test_that("pkg_history analyses the versions you name, oldest first", {
@@ -102,6 +148,8 @@ test_that("pkg_history validates n", {
   expect_error(pkg_history("desc", n = 0), "whole number")
   expect_error(pkg_history("desc", n = 2.5), "whole number")
   expect_error(pkg_history("desc", n = c(1, 2)), "whole number")
+  expect_error(pkg_history("desc", n = -Inf), "whole number")
+  expect_error(pkg_history(c("desc", "fs")), "single CRAN package name")
 })
 
 test_that("pick_spread always keeps the latest release", {

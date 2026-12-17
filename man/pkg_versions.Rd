@@ -2,13 +2,13 @@
 % Please edit documentation in R/pkg_history.R
 \name{pkg_versions}
 \alias{pkg_versions}
-\title{List the CRAN releases of a package}
+\title{List the CRAN releases of packages}
 \usage{
 pkg_versions(package)
 }
 \arguments{
-\item{package}{Name of a CRAN package, such as \code{"dplyr"}. A \code{"cran::"}
-prefix is accepted.}
+\item{package}{A character vector of CRAN package names, such as
+\code{"dplyr"} or \code{c("dplyr", "tidyr")}. A \code{"cran::"} prefix is accepted.}
 }
 \value{
 A tibble with one row per release and columns \code{package},
@@ -16,20 +16,36 @@ A tibble with one row per release and columns \code{package},
 currently on CRAN). Archived packages have no current release.
 }
 \description{
-Return every version of a package published on CRAN, with its release
-date, sorted by version number (oldest first). Use it to choose versions for \code{\link[=pkg_history]{pkg_history()}} or for
-\code{"cran::pkg@version"} specifications.
+Return every version of one or more packages published on CRAN, with its
+release date, sorted by package and version number (oldest first). Nothing
+is downloaded except CRAN's index pages, so this is quick even for many
+packages: use it to see how many releases \code{\link[=pkg_history]{pkg_history()}} would analyse
+before running it, or to choose versions for \code{"cran::pkg@version"}
+specifications.
 }
 \details{
 Dates are those recorded by CRAN: the file date in CRAN's archive for
 older releases, and the \code{Date/Publication} field for the current one.
 A date is \code{NA} if CRAN does not report it.
+
+With several packages, one that is not on CRAN (or cannot be looked up)
+does not stop the others: it is reported in a warning and left out. A
+single package that fails, or all packages failing, is an error.
 }
 \examples{
+\donttest{
+if (requireNamespace("curl", quietly = TRUE) && curl::has_internet()) {
+  pkg_versions("desc")
+}
+}
+
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-pkg_versions("desc")
+# How many releases would a full history of each package download?
+releases <- pkg_versions(c("desc", "fs", "cli"))
+table(releases$package)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=pkg_history]{pkg_history()}} to analyse several releases.
+\code{\link[=pkg_history]{pkg_history()}} to analyse several releases, and
+\code{vignette("history")} for a worked example.
 }

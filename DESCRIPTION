@@ -1,16 +1,17 @@
 Package: pkginspectr
-Title: Tidy Tools for Inspecting and Comparing R Package Structure
-Version: 0.3.0.9000
+Title: Inspect and Compare the Structure of R Packages
+Version: 0.4.0
 Authors@R:
-    person("Daniel", "Dauber", , "daniel.dauber.io@gmail.com", role = c("aut", "cre"))
+    person("Daniel", "Dauber", , "daniel.dauber.io@gmail.com", role = c("aut", "cre", "cph"))
 Description: Inspect the structure and source code of R packages from local
-    folders, 'GitHub' repositories or 'CRAN'. Summarise file counts, folder
-    structure and lines of code (blank, comment, 'roxygen', function and test
-    lines) as tidy tibbles. Lines are classified with R's own parser, and
-    files excluded by '.Rbuildignore' are skipped, so local folders and
-    released packages can be compared on equal terms. Compare several
-    packages side by side and visualise the results as Unicode bar charts in
-    the console.
+    folders, 'GitHub' repositories or the Comprehensive R Archive Network
+    ('CRAN'). Summarise file counts, folder structure and lines of code
+    (blank, comment, 'roxygen', function and test lines) as tidy tibbles.
+    Lines are classified with R's own parser, and files excluded by
+    '.Rbuildignore' are skipped, so local folders and released packages can
+    be compared on equal terms. Compare several packages side by side and
+    visualise the results as Unicode bar charts in the console or with
+    'ggplot2'.
 License: MIT + file LICENSE
 URL: https://ddauber.github.io/pkginspectr/,
     https://github.com/ddauber/pkginspectr
@@ -19,18 +20,19 @@ Depends:
     R (>= 4.1.0)
 Imports:
     cli,
-    desc,
-    dplyr,
     fs,
-    lifecycle,
     pillar,
-    purrr (>= 1.0.0),
-    rappdirs,
     rlang,
-    utils
+    tibble,
+    tools,
+    utils,
+    vctrs
 Suggests:
     curl,
+    dplyr,
+    ggplot2,
     knitr,
+    purrr,
     rmarkdown,
     stringr,
     testthat (>= 3.0.0),

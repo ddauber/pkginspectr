@@ -1,4 +1,104 @@
-# pkginspectr (development version)
+# pkginspectr 0.4.0
+
+## Breaking changes
+
+-   `pkg_summary()` is renamed `pkg_inspect()`, the package's main function.
+    It now lists each package's files once and parses each R file once.
+
+-   `pkg_structure()` and `pkg_lines()` are removed. `pkg_inspect()` returns
+    all of their columns in one table; select the columns you need, e.g.
+    `dplyr::select(package, ends_with("_lines"))`.
+
+-   File-count columns are renamed from `num_*` to `n_*` (`n_files`,
+    `n_dirs`, `n_r_files`, ...), matching `n_args` in `pkg_functions()`.
+
+-   The persistent cache moves to `tools::R_user_dir("pkginspectr", "cache")`.
+    Packages cached in the old location are downloaded again; delete that
+    folder to reclaim the space.
+
+-   The deprecated aliases `inspect_package()`, `get_code_stats()`,
+    `plot_pkg()` and `clear_pkg_cache()` are removed. lifecycle is no longer
+    a dependency.
+
+## New features
+
+-   New `autoplot()` method draws results with ggplot2 (in Suggests). It
+    compares packages one panel per metric (`type = "metric"`), shows shares
+    of each package's totals (`type = "package"`), and plots `pkg_history()`
+    results over release dates, one line per package (`type = "time"`).
+    Choose columns with `metrics`.
+
+-   New `pkg_long()` reshapes results to one row per package and metric, for
+    ggplot2 and other tools.
+
+-   `pkg_versions()` accepts several packages, so you can count the releases
+    a historical analysis would download before running it. Packages not on
+    CRAN are left out with a warning.
+
+-   `pkg_history()` documents `n = Inf` for analysing every release, and says
+    how many releases it will analyse before it starts downloading.
+
+-   Before downloading more than 50 packages or releases that are not
+    already cached, `pkg_inspect()`, `pkg_functions()` and `pkg_history()`
+    ask for confirmation in interactive sessions, with a rough time
+    estimate. Scripts and reports are never interrupted. Turn it off with
+    `ask = FALSE` or `options(pkginspectr.ask = FALSE)`; change the limit
+    with `options(pkginspectr.ask_threshold = )`.
+
+-   In the console, runs over several packages or releases show a progress
+    bar with the time remaining and the package being worked on. Each
+    finished package is ticked off with its time, and a final line says when
+    the run is done (e.g. "✔ Inspected 5 releases of desc [2.9s]"). Single
+    packages show a spinner for each step that turns into a tick when it
+    finishes.
+
+-   New `vignette("history")` shows how to plan and run an analysis of
+    packages across their CRAN releases.
+
+-   Results from `pkg_history()` stacked for several packages print as
+    "Package history of 2 packages, 6 releases".
+
+-   Private GitHub repositories can be inspected: when `GITHUB_PAT` or
+    `GITHUB_TOKEN` is set, downloads go through the GitHub API with that
+    token. A failed download without a token suggests setting one.
+
+## Bug fixes
+
+-   Summaries made with dplyr, such as `count()` on `pkg_functions()`
+    results, print as plain tibbles instead of keeping a header that no
+    longer fits (e.g. "Functions, 9 functions in 3 packages" for a table of
+    counts).
+
+-   `pkg_versions()` and `pkg_history()` explain that version history is
+    CRAN-only when given a GitHub repo, and suggest comparing tags with
+    `pkg_inspect()`, instead of reporting an invalid CRAN package name.
+
+-   `pkg_functions()` no longer fails on files with a top-level call such as
+    `methods::setClass("A", representation(...))`,
+    `testthat::test_that("x", {...})` or `obj$method(a, b)`.
+
+-   `pkg_functions()` reads `NAMESPACE` without evaluating it. It previously
+    used `parseNamespaceFile()`, which runs the conditions of `if ()`
+    directives, so inspecting a downloaded package could execute code from it.
+    Exports in both branches of an `if ()` now count as exported.
+
+-   `pkg_plot()` recognises file-count columns by name, so derived columns
+    such as `n_functions` are no longer drawn as shares of `n_files`.
+
+## Dependencies
+
+-   pkginspectr no longer imports dplyr, purrr, desc, rappdirs or lifecycle;
+    it uses tibble and vctrs (already required by pillar) instead. dplyr is
+    now only suggested, for the vignette.
+
+## Other
+
+-   New `vignette("ratios")` shows how to turn raw counts into ratios, such
+    as tests per line of code, to compare packages of different sizes.
+
+-   The README tours the main functions with pkginspectr alone, opens with
+    use cases and links to the three vignettes, which show how to use the
+    results with dplyr, purrr and ggplot2.
 
 -   pkginspectr now has a hex logo, shown in the README and on the pkgdown
     site.

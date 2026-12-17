@@ -18,7 +18,7 @@ get_cache_dir <- function(cache = c("session", "persistent", "none")) {
     ),
     persistent = getOption(
       "pkginspectr.persistent_cache",
-      rappdirs::user_cache_dir("pkginspectr")
+      tools::R_user_dir("pkginspectr", which = "cache")
     ),
     none = NULL
   )
@@ -38,7 +38,7 @@ get_cache_dir <- function(cache = c("session", "persistent", "none")) {
 #' @param type A string indicating which cache to clear. Must be one of:
 #'   - `"session"`: temporary cache stored in `tempdir()` (default)
 #'   - `"persistent"`: long-term cache stored in a platform-specific user
-#'     cache directory via `rappdirs::user_cache_dir("pkginspectr")`
+#'     cache directory, `tools::R_user_dir("pkginspectr", which = "cache")`
 #'
 #' @return Used for side effects. Invisibly returns the path that was cleared,
 #'   or `NULL` if no cache was found.
@@ -79,7 +79,7 @@ get_pkg_name_version <- function(pkg_path) {
   desc_path <- fs::path(pkg_path, "DESCRIPTION")
   if (fs::file_exists(desc_path)) {
     info <- tryCatch(
-      desc::desc_get(c("Package", "Version"), file = desc_path),
+      read.dcf(desc_path, fields = c("Package", "Version"))[1, ],
       error = function(e) {
         cli::cli_warn(
           "Failed to read DESCRIPTION for {.path {pkg_path}}. Using folder name."

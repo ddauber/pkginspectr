@@ -1,21 +1,21 @@
 #' Plot package statistics in the console
 #'
-#' Draw Unicode bar charts of results from [pkg_structure()], [pkg_lines()]
-#' or [pkg_summary()] directly in the console. Calling `plot()` on any of
-#' these results does the same.
+#' Draw Unicode bar charts of results from [pkg_inspect()] or
+#' [pkg_history()] directly in the console. Calling `plot()` on these results
+#' does the same.
 #'
 #' There are two views:
 #'
 #' * `type = "package"` draws one panel per package. Bars show each metric's
-#'   share of the package total: `num_files` for file counts and
-#'   `total_lines` for line counts. `num_dirs` counts folders rather than
+#'   share of the package total: `n_files` for file counts and
+#'   `total_lines` for line counts. `n_dirs` counts folders rather than
 #'   files, so it is shown without a bar.
 #' * `type = "metric"` draws one panel per metric, comparing packages. Bars
 #'   are scaled to the largest value of each metric, so the biggest package
 #'   always gets a full bar.
 #'
-#' @param x A result of [pkg_structure()], [pkg_lines()] or [pkg_summary()].
-#'   Any data frame with a `package` column and numeric columns also works.
+#' @param x A result of [pkg_inspect()] or [pkg_history()], or a subset
+#'   of its columns. Any data frame with a `package` column and numeric columns also works.
 #' @param type `"package"` for one panel per package, or `"metric"` for one
 #'   panel per metric comparing packages.
 #' @param text_col,bar_col Colours for text and bars: a hex code such as
@@ -38,7 +38,11 @@
 #' @export
 #'
 #' @examples
-#' lines <- pkg_lines(pkginspectr_example())
+#' result <- pkg_inspect(pkginspectr_example(), quiet = TRUE)
+#'
+#' # Plot the line counts only
+#' line_cols <- grep("_lines$", names(result), value = TRUE)
+#' lines <- result[c("package", "version", line_cols)]
 #'
 #' # One panel per package
 #' pkg_plot(lines)
@@ -181,13 +185,14 @@ render_by_metric <- function(x, blocks, style, bar, max_bars) {
 
 #' Group numeric columns into blocks that share a denominator
 #'
-#' File counts (`num_*`) are shares of `num_files`, line counts (`*_lines`)
+#' File counts (the `n_*` columns of [pkg_inspect()]) are shares of
+#' `n_files`, line counts (`*_lines`)
 #' are shares of `total_lines`; anything else is plotted relative to the
 #' largest value in its block.
 #' @noRd
 plot_blocks <- function(x) {
   num <- names(x)[vapply(x, is.numeric, logical(1))]
-  file_cols <- num[startsWith(num, "num_")]
+  file_cols <- intersect(num, file_count_cols)
   line_cols <- num[endsWith(num, "_lines")]
   other_cols <- setdiff(num, c(file_cols, line_cols))
 
@@ -195,8 +200,8 @@ plot_blocks <- function(x) {
     files = list(
       label = "Files",
       cols = file_cols,
-      denom = if ("num_files" %in% file_cols) "num_files",
-      no_share = "num_dirs"
+      denom = if ("n_files" %in% file_cols) "n_files",
+      no_share = "n_dirs"
     ),
     lines = list(
       label = "Lines",
@@ -243,7 +248,7 @@ check_plot_data <- function(x, call = rlang::caller_env()) {
     cli::cli_abort(
       c(
         "{.arg x} has one row per function, not one per package.",
-        "i" = "Summarise it first, or use {.fn pkg_lines} for package totals."
+        "i" = "Summarise it first, or use {.fn pkg_inspect} for package totals."
       ),
       call = call
     )

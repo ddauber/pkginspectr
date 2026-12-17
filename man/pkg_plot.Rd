@@ -21,8 +21,8 @@ pkg_plot(
 \method{plot}{pkginspectr_tbl}(x, ...)
 }
 \arguments{
-\item{x}{A result of \code{\link[=pkg_structure]{pkg_structure()}}, \code{\link[=pkg_lines]{pkg_lines()}} or \code{\link[=pkg_summary]{pkg_summary()}}.
-Any data frame with a \code{package} column and numeric columns also works.}
+\item{x}{A result of \code{\link[=pkg_inspect]{pkg_inspect()}} or \code{\link[=pkg_history]{pkg_history()}}, or a subset
+of its columns. Any data frame with a \code{package} column and numeric columns also works.}
 
 \item{type}{\code{"package"} for one panel per package, or \code{"metric"} for one
 panel per metric comparing packages.}
@@ -53,16 +53,16 @@ based on the data; \code{""} shows no title.}
 \code{x}, invisibly.
 }
 \description{
-Draw Unicode bar charts of results from \code{\link[=pkg_structure]{pkg_structure()}}, \code{\link[=pkg_lines]{pkg_lines()}}
-or \code{\link[=pkg_summary]{pkg_summary()}} directly in the console. Calling \code{plot()} on any of
-these results does the same.
+Draw Unicode bar charts of results from \code{\link[=pkg_inspect]{pkg_inspect()}} or
+\code{\link[=pkg_history]{pkg_history()}} directly in the console. Calling \code{plot()} on these results
+does the same.
 }
 \details{
 There are two views:
 \itemize{
 \item \code{type = "package"} draws one panel per package. Bars show each metric's
-share of the package total: \code{num_files} for file counts and
-\code{total_lines} for line counts. \code{num_dirs} counts folders rather than
+share of the package total: \code{n_files} for file counts and
+\code{total_lines} for line counts. \code{n_dirs} counts folders rather than
 files, so it is shown without a bar.
 \item \code{type = "metric"} draws one panel per metric, comparing packages. Bars
 are scaled to the largest value of each metric, so the biggest package
@@ -70,7 +70,11 @@ always gets a full bar.
 }
 }
 \examples{
-lines <- pkg_lines(pkginspectr_example())
+result <- pkg_inspect(pkginspectr_example(), quiet = TRUE)
+
+# Plot the line counts only
+line_cols <- grep("_lines$", names(result), value = TRUE)
+lines <- result[c("package", "version", line_cols)]
 
 # One panel per package
 pkg_plot(lines)

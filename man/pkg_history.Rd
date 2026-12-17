@@ -10,7 +10,8 @@ pkg_history(
   n = 5,
   include_ignored = FALSE,
   quiet = FALSE,
-  cache = c("session", "persistent", "none")
+  cache = c("session", "persistent", "none"),
+  ask = getOption("pkginspectr.ask", TRUE)
 )
 }
 \arguments{
@@ -20,8 +21,9 @@ pkg_history(
 \code{c("0.8.0", "1.0.0")}. See \code{\link[=pkg_versions]{pkg_versions()}} for what is available. If
 given, \code{n} is ignored.}
 
-\item{n}{Number of releases to pick when \code{versions} is not given. If the
-package has \code{n} releases or fewer, all are used.}
+\item{n}{Number of releases to pick when \code{versions} is not given, spread
+evenly across the history. Use \code{n = Inf} to analyse every release. If
+the package has \code{n} releases or fewer, all are used.}
 
 \item{include_ignored}{If \code{TRUE}, also analyse files matched by the
 package's \code{.Rbuildignore}. Version-control folders and R's built-in
@@ -41,23 +43,42 @@ use the session cache instead.
 }
 
 Use \code{\link[=pkg_cache_clear]{pkg_cache_clear()}} to empty a cache.}
+
+\item{ask}{If \code{TRUE} (the default), ask for confirmation in interactive
+sessions before downloading more than 50 packages that are not already
+cached. Never asks in scripts or reports. Set
+\code{options(pkginspectr.ask = FALSE)} to turn the question off everywhere,
+or \code{options(pkginspectr.ask_threshold = )} to change the limit.}
 }
 \value{
-A \code{pkginspectr_tbl} like \code{\link[=pkg_summary]{pkg_summary()}}, with one row per release,
-sorted by version number (oldest first), and an extra \code{date} column after \code{version}. Plot it with
-\code{pkg_plot(type = "metric")} to compare releases side by side.
+A \code{pkginspectr_tbl} like \code{\link[=pkg_inspect]{pkg_inspect()}}, with one row per release,
+sorted by version number (oldest first), and an extra \code{date} column
+after \code{version}. Plot it with \code{pkg_plot(type = "metric")} to compare
+releases side by side.
 }
 \description{
-Run \code{\link[=pkg_summary]{pkg_summary()}} on several CRAN releases of one package to see how it
+Run \code{\link[=pkg_inspect]{pkg_inspect()}} on several CRAN releases of one package to see how it
 grew over time. By default \code{n} releases are picked evenly across the
 package's history, always including the first and the latest; or name the
 versions you want.
 }
 \details{
-Each release is downloaded from CRAN. Old releases never change, so
-\code{cache = "persistent"} is a good choice if you will revisit them.
+Each release is a separate download, so a long history takes a while:
+check how many releases there are with \code{\link[=pkg_versions]{pkg_versions()}} first, especially
+before using \code{n = Inf} or analysing many packages. Old releases never
+change, so \code{cache = "persistent"} downloads each of them only once, ever.
+In interactive sessions, a run of more than 50 releases that are not
+already cached asks for confirmation first (see \code{ask}).
+See \code{vignette("history")} for a worked example.
 }
 \examples{
+\donttest{
+if (requireNamespace("curl", quietly = TRUE) && curl::has_internet()) {
+  # Two specific releases, cached for this session only
+  pkg_history("desc", versions = c("1.2.0", "1.4.0"), quiet = TRUE)
+}
+}
+
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Five releases spread across desc's history
 history <- pkg_history("desc")
@@ -66,6 +87,9 @@ pkg_plot(history, type = "metric")
 
 # Specific releases, kept across R sessions
 pkg_history("desc", versions = c("1.2.0", "1.4.0"), cache = "persistent")
+
+# Every release
+pkg_history("desc", n = Inf, cache = "persistent")
 \dontshow{\}) # examplesIf}
 }
 \seealso{

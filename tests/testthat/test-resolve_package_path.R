@@ -32,7 +32,7 @@ test_that("CRAN specifications are parsed", {
 })
 
 test_that("non-existent paths are errors, not GitHub requests", {
-  withr::local_options(cli.num_colors = 1)
+  withr::local_options(cli.n_colors = 1)
   expect_error(parse_pkg_spec("./mypkg"), "no such local folder")
   expect_error(parse_pkg_spec("/does/not/exist"), "no such local folder")
   expect_error(parse_pkg_spec("~/does-not-exist-pkginspectr"), "no such local folder")
@@ -41,7 +41,7 @@ test_that("non-existent paths are errors, not GitHub requests", {
 })
 
 test_that("invalid specifications give helpful errors", {
-  withr::local_options(cli.num_colors = 1)
+  withr::local_options(cli.n_colors = 1)
   expect_error(parse_pkg_spec("svn::foo"), "Unknown source prefix")
   expect_error(parse_pkg_spec("github::justone"), "Invalid GitHub repository")
   expect_error(parse_pkg_spec("cran::desc@latest"), "Invalid version")
@@ -120,7 +120,7 @@ test_that("cache = 'none' downloads every time", {
 
 test_that("a failed download leaves no broken cache entry", {
   local_test_cache()
-  local_mocked_bindings(download_file = function(url, dest, label) {
+  local_mocked_bindings(download_file = function(url, dest, label, headers = NULL) {
     writeLines("half a file", dest)
     cli::cli_abort("Could not download {label}.")
   })
@@ -207,5 +207,39 @@ test_that("real GitHub and CRAN downloads work", {
   expect_true(fs::file_exists(fs::path(gh, "DESCRIPTION")))
 
   cran <- suppressMessages(resolve_package_path("cran::desc@1.4.0"))
-  expect_equal(desc::desc_get_version(cran), package_version("1.4.0"))
+  expect_equal(get_pkg_name_version(cran)$version, "1.4.0")
+})
+
+test_that("a GitHub token switches to the API and is sent as a header", {
+  local_test_cache()
+  net <- local_fake_network(local_tarball())
+  withr::local_envvar(GITHUB_PAT = "secret-token")
+
+  suppressMessages(resolve_package_path("owner/repo@v1.0.0"))
+  expect_equal(net$urls, "https://api.github.com/repos/owner/repo/tarball/v1.0.0")
+  expect_equal(net$headers[[1]], c(Authorization = "token secret-token"))
+})
+
+test_that("GITHUB_TOKEN is used when GITHUB_PAT is unset", {
+  withr::local_envvar(GITHUB_PAT = NA, GITHUB_TOKEN = "other")
+  expect_equal(github_token(), "other")
+  withr::local_envvar(GITHUB_TOKEN = NA)
+  expect_null(github_token())
+})
+
+test_that("a failed GitHub download without a token hints at GITHUB_PAT", {
+  local_test_cache()
+  withr::local_envvar(GITHUB_PAT = NA, GITHUB_TOKEN = NA)
+  local_mocked_bindings(download_file = function(url, dest, label, headers = NULL) {
+    cli::cli_abort("Could not download {label}.", class = "pkginspectr_download_error")
+  })
+  expect_error(
+    suppressMessages(resolve_package_path("owner/private")),
+    "GITHUB_PAT"
+  )
+
+  # With a token the original error is passed on unchanged.
+  withr::local_envvar(GITHUB_PAT = "secret-token")
+  err <- expect_error(suppressMessages(resolve_package_path("owner/private")))
+  expect_no_match(conditionMessage(err), "GITHUB_PAT")
 })

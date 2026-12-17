@@ -1,11 +1,11 @@
 #' Resolve package specifications to local package directories
 #'
 #' Accepts local folders, GitHub repositories and CRAN packages (see the
-#' `path` argument of [pkg_lines()] for the syntax) and returns a local
+#' `path` argument of [pkg_inspect()] for the syntax) and returns a local
 #' directory for each, downloading and caching remote packages as needed.
 #'
 #' @param path Character vector of package specifications.
-#' @param cache `"session"`, `"persistent"` or `"none"`; see [pkg_lines()].
+#' @param cache `"session"`, `"persistent"` or `"none"`; see [pkg_inspect()].
 #' @return A character vector of absolute paths to package directories.
 #' @keywords internal
 #' @noRd
@@ -162,18 +162,18 @@ parse_github_spec <- function(x, spec) {
 
 #' Parse `pkg[@version]`
 #' @noRd
-parse_cran_spec <- function(x, spec) {
+parse_cran_spec <- function(x, spec, call = rlang::caller_env()) {
   name <- sub("@.*$", "", x)
   version <- if (grepl("@", x, fixed = TRUE)) sub("^[^@]*@", "", x)
 
   if (!grepl("^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$", name)) {
-    cli::cli_abort("Invalid CRAN package name in {.val {spec}}.")
+    cli::cli_abort("Invalid CRAN package name in {.val {spec}}.", call = call)
   }
   if (!is.null(version) && !grepl("^[0-9]+([.-][0-9]+)+$", version)) {
     cli::cli_abort(c(
       "Invalid version in {.val {spec}}.",
       "i" = "Use a version number such as {.code cran::desc@1.4.0}."
-    ))
+    ), call = call)
   }
 
   list(source = "cran", spec = spec, name = name, version = version)
@@ -197,12 +197,35 @@ resolve_github <- function(spec, cache) {
   ref <- spec$ref %||% "HEAD"
   repo <- paste0(spec$owner, "/", spec$repo)
   label <- if (is.null(spec$ref)) repo else paste0(repo, "@", ref)
+  dest <- github_cache_dest(spec, cache)
 
-  root <- cache_root(cache, pinned = is_pinned_ref(spec$ref))
-  dest <- fs::path(root, "github", spec$owner, spec$repo, safe_dir_name(ref))
-  url <- paste0("https://github.com/", repo, "/archive/", ref, ".tar.gz")
+  # With a token, use the API so private repositories work; without one,
+  # use the public archive URL, which has no API rate limit.
+  token <- github_token()
+  if (is.null(token)) {
+    url <- paste0("https://github.com/", repo, "/archive/", ref, ".tar.gz")
+    headers <- NULL
+  } else {
+    url <- paste0("https://api.github.com/repos/", repo, "/tarball/", ref)
+    headers <- c(Authorization = paste("token", token))
+  }
 
-  pkg_dir <- fetch_cached(url, dest, paste(label, "from GitHub"))
+  pkg_dir <- tryCatch(
+    fetch_cached(url, dest, paste(label, "from GitHub"), headers = headers),
+    pkginspectr_download_error = function(e) {
+      if (!is.null(token)) {
+        rlang::cnd_signal(e)
+      }
+      cli::cli_abort(
+        c(
+          "Could not download {.val {label}} from GitHub.",
+          "i" = "If the repository is private, set the {.envvar GITHUB_PAT} environment variable to a GitHub token."
+        ),
+        parent = e,
+        call = NULL
+      )
+    }
+  )
 
   if (!is.null(spec$subdir)) {
     pkg_dir <- fs::path(pkg_dir, spec$subdir)
@@ -211,6 +234,19 @@ resolve_github <- function(spec, cache) {
     }
   }
   as.character(pkg_dir)
+}
+
+#' GitHub token from `GITHUB_PAT` or `GITHUB_TOKEN`, or `NULL` if neither
+#' is set
+#' @noRd
+github_token <- function() {
+  for (var in c("GITHUB_PAT", "GITHUB_TOKEN")) {
+    token <- Sys.getenv(var)
+    if (nzchar(token)) {
+      return(token)
+    }
+  }
+  NULL
 }
 
 # CRAN -------------------------------------------------------------------------
@@ -257,8 +293,7 @@ resolve_cran <- function(spec, cache) {
     paste0(repos, "/src/contrib/Archive/", name, "/", tarball)
   }
 
-  root <- cache_root(cache, pinned = TRUE)
-  dest <- fs::path(root, "cran", name, version)
+  dest <- cran_cache_dest(name, version, cache)
   as.character(fetch_cached(url, dest, paste(name, version, "from CRAN")))
 }
 
@@ -306,7 +341,7 @@ cran_archive_listing <- function(name, repos) {
   date[date_match > 0] <- regmatches(lines, date_match)
   date <- as.Date(date)
 
-  out <- dplyr::tibble(version = version, date = date)
+  out <- tibble::tibble(version = version, date = date)
   out[!duplicated(out$version), ]
 }
 
@@ -330,15 +365,23 @@ cran_publication_date <- function(name, repos) {
 #' @param url Tarball URL.
 #' @param dest Cache directory that will hold the package root.
 #' @param label Human-readable name for messages.
+#' @param headers Optional named character vector of HTTP headers.
 #' @return `dest`.
 #' @noRd
-fetch_cached <- function(url, dest, label) {
+fetch_cached <- function(url, dest, label, headers = NULL) {
   if (fs::dir_exists(dest)) {
-    cli::cli_inform("Using cached {label}.")
+    if (!isFALSE(getOption("pkginspectr.steps"))) {
+      cli::cli_inform("Using cached {label}.")
+    }
     return(dest)
   }
 
-  cli::cli_inform("Downloading {label}...")
+  progress_step(
+    FALSE,
+    "Downloading {label}",
+    "Downloaded {label}",
+    "Could not download {label}"
+  )
   parent <- fs::path_dir(dest)
   fs::dir_create(parent)
   staging <- fs::file_temp("staging-", tmp_dir = parent)
@@ -346,7 +389,7 @@ fetch_cached <- function(url, dest, label) {
   on.exit(fs::dir_delete(staging), add = TRUE)
 
   tarball <- fs::path(staging, "download.tar.gz")
-  download_file(url, tarball, label)
+  download_file(url, tarball, label, headers = headers)
 
   extracted <- fs::path(staging, "extracted")
   status <- utils::untar(tarball, exdir = extracted)
@@ -387,9 +430,9 @@ safe_dir_name <- function(x) {
 
 #' Download a URL to a file, turning failures into a clear error
 #' @noRd
-download_file <- function(url, dest, label) {
+download_file <- function(url, dest, label, headers = NULL) {
   result <- tryCatch(
-    utils::download.file(url, dest, quiet = TRUE, mode = "wb"),
+    utils::download.file(url, dest, quiet = TRUE, mode = "wb", headers = headers),
     error = function(e) e,
     warning = function(w) w
   )
@@ -399,11 +442,14 @@ download_file <- function(url, dest, label) {
     } else {
       "download failed"
     }
-    cli::cli_abort(c(
-      "Could not download {label}.",
-      "x" = "{reason}",
-      "i" = "URL: {.url {url}}"
-    ))
+    cli::cli_abort(
+      c(
+        "Could not download {label}.",
+        "x" = "{reason}",
+        "i" = "URL: {.url {url}}"
+      ),
+      class = "pkginspectr_download_error"
+    )
   }
   invisible(dest)
 }

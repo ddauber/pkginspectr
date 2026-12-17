@@ -15,12 +15,21 @@ NULL
 #' @rdname pkginspectr-print
 #' @export
 tbl_sum.pkginspectr_tbl <- function(x, ...) {
+  # dplyr verbs keep the class; once a table no longer lists packages,
+  # describe it as a plain tibble.
+  if (!"package" %in% names(x)) {
+    return(NextMethod())
+  }
   c(pkginspectr = result_description(x), NextMethod())
 }
 
 #' @rdname pkginspectr-print
 #' @export
 tbl_sum.pkginspectr_functions <- function(x, ...) {
+  # Summaries such as count() keep the class but no longer list functions.
+  if (!all(c("package", "name") %in% names(x))) {
+    return(NextMethod())
+  }
   n_packages <- length(unique(x$package))
   description <- paste0(
     "Functions, ",
@@ -36,11 +45,11 @@ tbl_sum.pkginspectr_functions <- function(x, ...) {
 result_description <- function(x) {
   n <- nrow(x)
 
-  # pkg_history(): one package across releases, with a date column
-  if (all(c("package", "date") %in% names(x)) && length(unique(x$package)) == 1) {
-    return(paste0(
-      "Package history of ", x$package[[1]], ", ", count_noun(n, "release")
-    ))
+  # pkg_history(): packages across releases, with a date column
+  if (all(c("package", "date") %in% names(x))) {
+    packages <- unique(x$package)
+    of <- if (length(packages) == 1) packages else count_noun(length(packages), "package")
+    return(paste0("Package history of ", of, ", ", count_noun(n, "release")))
   }
 
   kind <- sub("^pkginspectr: ", "", default_plot_title(plot_blocks(x)))

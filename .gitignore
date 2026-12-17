@@ -10,3 +10,6 @@ manual_testing/
 .quarto
 docs
 inst/doc
+
+/.quarto/
+**/*.quarto_ipynb

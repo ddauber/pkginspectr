@@ -7,9 +7,7 @@ reference:
   desc: >
     Count files and lines of code in local, GitHub or CRAN packages.
   contents:
-  - pkg_summary
-  - pkg_structure
-  - pkg_lines
+  - pkg_inspect
   - pkg_functions
 - title: Package history
   desc: >
@@ -20,7 +18,16 @@ reference:
 - title: Visualise
   contents:
   - pkg_plot
+  - autoplot.pkginspectr_tbl
+  - pkg_long
 - title: Helpers
   contents:
   - pkginspectr_example
   - pkg_cache_clear
+
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - history
+  - ratios
