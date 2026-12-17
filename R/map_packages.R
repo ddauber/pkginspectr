@@ -50,6 +50,10 @@ map_packages <- function(
   analyse <- function(p, several = FALSE) {
     started <- Sys.time()
     pkg_path <- resolve_one(p, cache)
+    if (cache == "none") {
+      # Downloads not meant to be cached are deleted once analysed (or failed).
+      on.exit(delete_uncached(pkg_path), add = TRUE)
+    }
     if (!fs::dir_exists(pkg_path)) {
       cli::cli_abort("The path {.path {pkg_path}} does not exist.")
     }

@@ -433,6 +433,25 @@ cache_root <- function(cache, pinned) {
   )
 }
 
+#' Delete the temporary folder of a `cache = "none"` download
+#'
+#' Only folders made by `cache_root("none")`, directly inside `tempdir()`
+#' and named `pkginspectr-*`, are deleted; local packages are left alone.
+#' @param pkg_path The package path returned by `resolve_one()`.
+#' @noRd
+delete_uncached <- function(pkg_path) {
+  tmp <- fs::path_real(tempdir())
+  if (!fs::dir_exists(pkg_path)) {
+    return(invisible())
+  }
+  rel <- fs::path_rel(fs::path_real(pkg_path), tmp)
+  first <- fs::path_split(rel)[[1]][[1]]
+  if (startsWith(first, "pkginspectr-")) {
+    fs::dir_delete(fs::path(tmp, first))
+  }
+  invisible()
+}
+
 #' Make a ref usable as a single directory name
 #' @noRd
 safe_dir_name <- function(x) {

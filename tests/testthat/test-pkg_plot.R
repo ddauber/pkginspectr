@@ -8,6 +8,11 @@ line_for <- function(lines, label) {
   lines[startsWith(lines, paste0(label, " "))]
 }
 
+# Number of "x" glyphs in the first run of them
+bar_width <- function(line) {
+  nchar(regmatches(line, regexpr("x+", line)))
+}
+
 test_that("pkg_plot and plot() return their input invisibly", {
   x <- example_result("lines")
   capture_output(res <- withVisible(pkg_plot(x)))
@@ -35,8 +40,8 @@ test_that("n_dirs is shown without a share or bar", {
 test_that("metric view scales bars to each metric's largest value", {
   x <- tibble::tibble(package = c("a", "b"), files = c(1, 3))
   lines <- plot_lines(x, type = "metric", glyph = "x", start = "", end = "", max_bars = 9)
-  expect_equal(nchar(stringr::str_extract(line_for(lines, "a"), "x+")), 3)
-  expect_equal(nchar(stringr::str_extract(line_for(lines, "b"), "x+")), 9)
+  expect_equal(bar_width(line_for(lines, "a")), 3)
+  expect_equal(bar_width(line_for(lines, "b")), 9)
 })
 
 test_that("tiny positive values get one glyph and zeros show only the caps", {
@@ -51,7 +56,7 @@ test_that("wide glyphs are replaced by a single-width one", {
   x <- tibble::tibble(package = "a", n = 1)
   lines <- plot_lines(x, type = "metric", glyph = "\U0001F600", max_bars = 5)
   expect_false(any(grepl("\U0001F600", lines, fixed = TRUE)))
-  expect_true(any(grepl("━", lines, fixed = TRUE)))
+  expect_true(any(grepl("\u2501", lines, fixed = TRUE)))
 })
 
 test_that("default titles describe the data; custom and empty titles work", {
@@ -68,8 +73,8 @@ test_that("default titles describe the data; custom and empty titles work", {
 test_that("columns without a known denominator are scaled within the row", {
   x <- tibble::tibble(package = "a", small = 1, big = 4)
   lines <- plot_lines(x, glyph = "x", start = "", end = "", max_bars = 8)
-  expect_equal(nchar(stringr::str_extract(line_for(lines, "small"), "x+")), 2)
-  expect_equal(nchar(stringr::str_extract(line_for(lines, "big"), "x+")), 8)
+  expect_equal(bar_width(line_for(lines, "small")), 2)
+  expect_equal(bar_width(line_for(lines, "big")), 8)
 })
 
 test_that("duplicate package names are labelled with their version", {

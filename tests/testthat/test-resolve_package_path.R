@@ -118,6 +118,21 @@ test_that("cache = 'none' downloads every time", {
   expect_length(net$urls, 2)
 })
 
+test_that("cache = 'none' deletes its download after analysis", {
+  local_test_cache()
+  local_fake_network(local_tarball())
+  leftovers <- function() as.character(fs::dir_ls(tempdir(), regexp = "pkginspectr-[^/]*$"))
+  before <- leftovers()
+
+  result <- pkg_inspect("owner/repo", cache = "none", quiet = TRUE)
+  expect_equal(result$package, "examplepkg")
+  expect_setequal(leftovers(), before)
+
+  # Local folders are never deleted.
+  pkg_inspect(fixture_path(), cache = "none", quiet = TRUE)
+  expect_true(fs::dir_exists(fixture_path()))
+})
+
 test_that("a failed download leaves no broken cache entry", {
   local_test_cache()
   local_mocked_bindings(download_file = function(url, dest, label, headers = NULL) {
