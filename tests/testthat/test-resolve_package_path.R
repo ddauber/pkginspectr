@@ -196,6 +196,25 @@ test_that("CRAN downloads work without a configured mirror", {
   expect_equal(cran_repos(), "https://cran.example.org")
 })
 
+test_that("Posit Package Manager falls back to the cloud mirror", {
+  p3m <- c(
+    "https://packagemanager.posit.co/cran/latest",
+    "https://p3m.dev/cran/__linux__/noble/latest",
+    "https://packagemanager.rstudio.com/all/__linux__/jammy/latest",
+    "https://my.company.org/cran/__linux__/jammy/2024-01-01"
+  )
+  for (url in p3m) {
+    withr::local_options(repos = c(CRAN = url))
+    expect_equal(cran_repos(), "https://cloud.r-project.org", label = url)
+  }
+})
+
+test_that("an unreachable CRAN is not reported as a missing package", {
+  skip_on_cran()
+  expect_error(cran_available("https://nonexistent.invalid"), "Could not reach CRAN")
+  expect_error(read_url_lines("https://nonexistent.invalid/x"), "Could not reach")
+})
+
 # Real network (skipped on CRAN and offline) -----------------------------------
 
 test_that("real GitHub and CRAN downloads work", {
@@ -242,4 +261,13 @@ test_that("a failed GitHub download without a token hints at GITHUB_PAT", {
   withr::local_envvar(GITHUB_PAT = "secret-token")
   err <- expect_error(suppressMessages(resolve_package_path("owner/private")))
   expect_no_match(conditionMessage(err), "GITHUB_PAT")
+})
+
+test_that("a missing web page gives no lines, not an error", {
+  skip_on_cran()
+  skip_if_offline()
+  expect_equal(
+    read_url_lines("https://cloud.r-project.org/src/contrib/Archive/pkginspectrNonexistentPkg/"),
+    character()
+  )
 })

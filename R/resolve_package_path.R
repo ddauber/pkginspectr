@@ -300,15 +300,28 @@ resolve_cran <- function(spec, cache) {
 #' The CRAN mirror to use, falling back to the cloud mirror
 #'
 #' Plain `Rscript` sessions often have `repos` set to `"@CRAN@"`, which
-#' cannot be downloaded from.
+#' cannot be downloaded from. Posit Package Manager (often set as `CRAN` on
+#' CI and in Docker images) is not a full mirror: it has no `Archive/` or
+#' `web/packages/` listings, and its Linux URLs serve binary builds without
+#' R source files. Both fall back to the cloud mirror.
 #' @noRd
 cran_repos <- function() {
   repos <- getOption("repos")
   cran <- if ("CRAN" %in% names(repos)) repos[["CRAN"]] else NA_character_
-  if (is.na(cran) || !nzchar(cran) || cran == "@CRAN@") {
+  if (is.na(cran) || !nzchar(cran) || cran == "@CRAN@" || !is_cran_mirror(cran)) {
     cran <- "https://cloud.r-project.org"
   }
   sub("/+$", "", cran)
+}
+
+#' Whether a repository URL is a full CRAN mirror with source packages
+#' @noRd
+is_cran_mirror <- function(url) {
+  !grepl(
+    "packagemanager\\.(posit\\.co|rstudio\\.com)|p3m\\.dev|/__linux__/",
+    url,
+    ignore.case = TRUE
+  )
 }
 
 #' Versions of a package in CRAN's archive (empty if none)
@@ -457,23 +470,64 @@ download_file <- function(url, dest, label, headers = NULL) {
 #' Source packages currently on CRAN (matrix with a `Version` column)
 #' @noRd
 cran_available <- function(repos) {
-  tryCatch(
-    utils::available.packages(
-      repos = repos,
-      type = "source",
-      filters = "duplicates"
+  # available.packages() only warns when the repository cannot be reached,
+  # and returns an empty matrix; without this, every package would be
+  # reported as "not found on CRAN".
+  problems <- character()
+  db <- tryCatch(
+    withCallingHandlers(
+      utils::available.packages(
+        repos = repos,
+        type = "source",
+        filters = "duplicates"
+      ),
+      warning = function(w) {
+        problems <<- c(problems, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
     ),
     error = function(e) {
-      cli::cli_abort("Could not reach CRAN at {.url {repos}}.", parent = e)
+      cli::cli_abort("Could not reach CRAN at {.url {repos}}.", parent = e, call = NULL)
     }
   )
+  if (nrow(db) == 0) {
+    cli::cli_abort(c(
+      "Could not reach CRAN at {.url {repos}}.",
+      "i" = "Check your internet connection, or try again later.",
+      "x" = if (length(problems) > 0) problems[[length(problems)]]
+    ), call = NULL)
+  }
+  db
 }
 
-#' Lines of a web page, or `character()` if it cannot be read
+#' Lines of a web page
+#'
+#' A page that does not exist (HTTP 404), such as the archive folder of a
+#' package that was never archived, gives `character()`. Any other failure,
+#' such as no internet connection, is an error.
 #' @noRd
 read_url_lines <- function(url) {
+  problems <- character()
   tryCatch(
-    suppressWarnings(readLines(url, warn = FALSE)),
-    error = function(e) character()
+    withCallingHandlers(
+      readLines(url, warn = FALSE),
+      warning = function(w) {
+        problems <<- c(problems, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    ),
+    error = function(e) {
+      if (any(grepl("404", problems, fixed = TRUE))) {
+        return(character())
+      }
+      cli::cli_abort(
+        c(
+          "Could not reach {.url {url}}.",
+          "i" = "Check your internet connection, or try again later."
+        ),
+        parent = e,
+        call = NULL
+      )
+    }
   )
 }

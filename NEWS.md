@@ -1,4 +1,23 @@
-# pkginspectr (development version)
+# pkginspectr 0.4.1
+
+-   Initial CRAN submission.
+
+## Bug fixes
+
+-   CRAN downloads and release listings no longer use Posit Package Manager
+    when it is set as the `CRAN` repository, as on many CI services and
+    Docker images. It has no archive of old releases and its Linux URLs
+    serve binary builds without R source files, so `pkg_versions()` listed
+    only the current release and `pkg_inspect()` counted no R files.
+    pkginspectr uses <https://cloud.r-project.org> instead.
+
+-   When CRAN cannot be reached, `pkg_inspect()`, `pkg_versions()` and
+    `pkg_history()` now say "Could not reach CRAN" instead of reporting that
+    the package is not on CRAN.
+
+-   R files that are not UTF-8, as in older packages declaring
+    `Encoding: latin1`, are now read correctly. They previously caused a
+    flood of translation warnings and could count no function lines.
 
 # pkginspectr 0.4.0
 

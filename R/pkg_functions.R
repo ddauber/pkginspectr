@@ -82,7 +82,7 @@ functions_one <- function(pkg_path, info, include_ignored = FALSE) {
   r_files <- r_source_files(files)
 
   defs <- lapply(r_files, function(rel) {
-    lines <- readLines(fs::path(pkg_path, rel), warn = FALSE, encoding = "UTF-8")
+    lines <- read_r_lines(fs::path(pkg_path, rel))
     out <- find_functions(lines, label = rel)
     out$file <- rep(rel, nrow(out))
     out

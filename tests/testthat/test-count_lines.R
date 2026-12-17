@@ -71,3 +71,24 @@ test_that("count_lines warns and falls back when code does not parse", {
   expect_equal(counts$function_lines, 0)
   expect_true(counts$has_function)
 })
+
+test_that("latin1 files are read without warnings", {
+  file <- withr::local_tempfile(fileext = ".R")
+  # "# Gr\xfc\xdfe" and a function, written as latin1 bytes
+  writeBin(c(charToRaw("# Gr"), as.raw(c(0xfc, 0xdf)), charToRaw("e\nf <- function(x) {\n  \"caf"),
+             as.raw(0xe9), charToRaw("\"\n}\n")), file)
+
+  lines <- expect_no_warning(read_r_lines(file))
+  expect_true(all(validUTF8(lines)))
+  expect_equal(lines[[1]], "# Gr\u00fc\u00dfe")
+
+  counts <- expect_no_warning(analyse_r_file(file))
+  expect_equal(counts$comment, 1)
+  expect_equal(counts$function_lines, 3)
+})
+
+test_that("UTF-8 files are read unchanged", {
+  file <- withr::local_tempfile(fileext = ".R")
+  writeLines(enc2utf8("x <- \"caf\u00e9\""), file, useBytes = TRUE)
+  expect_equal(read_r_lines(file), "x <- \"caf\u00e9\"")
+})

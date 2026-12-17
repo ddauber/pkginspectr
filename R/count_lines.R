@@ -6,8 +6,26 @@
 #' @keywords internal
 #' @noRd
 analyse_r_file <- function(file, label = file) {
+  count_lines(read_r_lines(file), label = label)
+}
+
+#' Read the lines of an R source file as UTF-8
+#'
+#' Files are read as UTF-8. Lines that are not valid UTF-8, as in older
+#' packages declaring `Encoding: latin1`, are converted from latin1, so they
+#' can be parsed and matched without translation warnings.
+#'
+#' @param file Path to the file.
+#' @return Character vector of lines in UTF-8.
+#' @keywords internal
+#' @noRd
+read_r_lines <- function(file) {
   lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
-  count_lines(lines, label = label)
+  bad <- !validUTF8(lines)
+  if (any(bad)) {
+    lines[bad] <- iconv(lines[bad], from = "latin1", to = "UTF-8", sub = "byte")
+  }
+  lines
 }
 
 #' Classify lines of R code using the parser
