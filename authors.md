@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/ddauber/pkginspectr/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/ddauber/pkginspectr/blob/v0.4.0/DESCRIPTION)
 
 Dauber D (2026). *pkginspectr: Inspect and Compare the Structure of R
 Packages*. R package version 0.4.0,

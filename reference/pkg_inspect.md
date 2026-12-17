@@ -159,7 +159,7 @@ to visualise the result.
 ``` r
 pkg_inspect(pkginspectr_example())
 #> ℹ Inspecting examplepkg 1.2.3
-#> ✔ Inspected examplepkg 1.2.3 [38ms]
+#> ✔ Inspected examplepkg 1.2.3 [32ms]
 #> 
 #> # pkginspectr: Package summary, 1 package
 #> # A tibble:    1 × 20

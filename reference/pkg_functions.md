@@ -136,7 +136,7 @@ for package-level counts.
 ``` r
 fns <- pkg_functions(pkginspectr_example())
 #> ℹ Listing functions in examplepkg 1.2.3
-#> ✔ Listed functions in examplepkg 1.2.3 [35ms]
+#> ✔ Listed functions in examplepkg 1.2.3 [28ms]
 #> 
 fns
 #> # pkginspectr: Functions, 3 functions in 1 package

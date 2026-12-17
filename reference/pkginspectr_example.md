@@ -23,7 +23,7 @@ pkginspectr_example()
 
 pkg_inspect(pkginspectr_example())
 #> ℹ Inspecting examplepkg 1.2.3
-#> ✔ Inspected examplepkg 1.2.3 [27ms]
+#> ✔ Inspected examplepkg 1.2.3 [22ms]
 #> 
 #> # pkginspectr: Package summary, 1 package
 #> # A tibble:    1 × 20

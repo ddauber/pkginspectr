@@ -61,7 +61,7 @@ GitHub or CRAN packages it downloads each package only once.
 
 result <- pkg_inspect(example)
 #> ℹ Inspecting examplepkg 1.2.3
-#> ✔ Inspected examplepkg 1.2.3 [45ms]
+#> ✔ Inspected examplepkg 1.2.3 [35ms]
 #> 
 result
 #> # pkginspectr: Package summary, 1 package
@@ -141,7 +141,7 @@ size, number of arguments and whether the package exports it:
 
 fns <- pkg_functions(example)
 #> ℹ Listing functions in examplepkg 1.2.3
-#> ✔ Listed functions in examplepkg 1.2.3 [38ms]
+#> ✔ Listed functions in examplepkg 1.2.3 [31ms]
 #> 
 fns
 #> # pkginspectr: Functions, 3 functions in 1 package
