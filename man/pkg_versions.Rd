@@ -35,7 +35,10 @@ single package that fails, or all packages failing, is an error.
 \examples{
 \donttest{
 if (requireNamespace("curl", quietly = TRUE) && curl::has_internet()) {
-  pkg_versions("desc")
+  tryCatch(
+    pkg_versions("desc"),
+    error = function(e) message(conditionMessage(e))
+  )
 }
 }
 

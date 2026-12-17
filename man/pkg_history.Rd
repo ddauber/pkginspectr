@@ -75,7 +75,10 @@ See \code{vignette("history")} for a worked example.
 \donttest{
 if (requireNamespace("curl", quietly = TRUE) && curl::has_internet()) {
   # Two specific releases, cached for this session only
-  pkg_history("desc", versions = c("1.2.0", "1.4.0"), quiet = TRUE)
+  tryCatch(
+    pkg_history("desc", versions = c("1.2.0", "1.4.0"), quiet = TRUE),
+    error = function(e) message(conditionMessage(e))
+  )
 }
 }
 
