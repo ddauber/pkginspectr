@@ -19,6 +19,15 @@
     `Encoding: latin1`, are now read correctly. They previously caused a
     flood of translation warnings and could count no function lines.
 
+-   `cache = "none"` now deletes each download once it has been analysed,
+    instead of leaving it in the session's temporary folder.
+
+## Minor improvements
+
+-   The `glyph`, `start` and `end` arguments of `pkg_plot()` default to
+    `NULL`, which draws the same Unicode bars as before. This keeps the
+    help page ASCII so the PDF manual can be built.
+
 # pkginspectr 0.4.0
 
 ## Breaking changes
