@@ -38,3 +38,7 @@ GitHub, so their code is not evaluated when the vignettes are built; their
 output was captured from a real run. The "Get started" vignette uses only
 the example package shipped with pkginspectr and runs its code when the
 suggested packages 'dplyr' and 'ggplot2' are installed.
+
+## Reverse dependencies
+
+There are currently no downstream dependencies for this package.
